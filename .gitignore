@@ -1,0 +1,22 @@
+# CodeIgniter 4 environment & runtime artifacts
+tiketin/.env
+tiketin/vendor/
+tiketin/writable/cache/*
+!tiketin/writable/cache/index.html
+tiketin/writable/logs/*
+!tiketin/writable/logs/index.html
+tiketin/writable/session/*
+!tiketin/writable/session/index.html
+tiketin/writable/debugbar/*
+!tiketin/writable/debugbar/index.html
+tiketin/writable/uploads/*
+!tiketin/writable/uploads/index.html
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# tickets
+tickets/*

@@ -1,0 +1,11 @@
+services:
+  tiketin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tiketin
+    ports:
+      - "8080:80"
+    volumes:
+      - ./tiketin:/var/www/html
+    restart: unless-stopped
