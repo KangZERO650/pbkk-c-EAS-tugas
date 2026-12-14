@@ -11,6 +11,9 @@ tiketin/writable/debugbar/*
 !tiketin/writable/debugbar/index.html
 tiketin/writable/uploads/*
 !tiketin/writable/uploads/index.html
+tiketin/public/uploads/posters/*
+!tiketin/public/uploads/posters/.gitkeep
+!tiketin/public/uploads/.htaccess
 
 # OS & IDE files
 .DS_Store

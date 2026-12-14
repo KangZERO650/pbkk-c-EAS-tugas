@@ -8,4 +8,29 @@ services:
       - "8080:80"
     volumes:
       - ./tiketin:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: tiketin-db
+    environment:
+      POSTGRES_DB: tiketin_db
+      POSTGRES_USER: tiketin
+      POSTGRES_PASSWORD: tiketin_secret
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - tiketin_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tiketin -d tiketin_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  tiketin_pgdata:

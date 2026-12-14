@@ -1,0 +1,10 @@
+# Blokir directory listing dan eksekusi script/executable di folder uploads (PRD 7.3)
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+<FilesMatch "\.(php|phtml|phar|php[3-8]|cgi|pl|py|sh|exe|bat|cmd|jsp|asp|aspx)$">
+    Require all denied
+</FilesMatch>

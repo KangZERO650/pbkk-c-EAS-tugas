@@ -22,7 +22,7 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg sticky-top tiketin-navbar">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="#beranda">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="<?= site_url('/') ?>">
                 <span class="brand-mark d-inline-flex align-items-center justify-content-center">
                     <i class="bi bi-ticket-perforated-fill"></i>
                 </span>
@@ -35,19 +35,38 @@
 
             <div class="collapse navbar-collapse" id="tiketinNav">
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
-                    <li class="nav-item"><a class="nav-link active" href="#beranda">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#kategori">Kategori</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#populer">Event Populer</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#terbaru">Event Terbaru</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#cara-pesan">Cara Pesan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= site_url('events') ?>">Katalog Acara</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>#kategori">Kategori</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>#cara-pesan">Cara Pesan</a></li>
                 </ul>
                 <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0">
-                    <button type="button" class="btn btn-outline-primary-custom btn-sm px-3" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login">
-                        Masuk
-                    </button>
-                    <button type="button" class="btn btn-secondary-custom btn-sm px-3" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="register">
-                        Daftar
-                    </button>
+                    <?php if (session()->get('isLoggedIn')): ?>
+                        <?php $navRoleSlug = (string) session()->get('role_slug'); ?>
+                        <?php if (in_array($navRoleSlug, ['admin', 'organizer'], true)): ?>
+                            <a href="<?= site_url('admin/dashboard') ?>" class="btn btn-outline-primary-custom btn-sm px-3">
+                                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                            </a>
+                        <?php elseif ($navRoleSlug === 'officer'): ?>
+                            <a href="<?= site_url('officer/scanner') ?>" class="btn btn-outline-primary-custom btn-sm px-3">
+                                <i class="bi bi-qr-code-scan me-1"></i> Scanner QR
+                            </a>
+                        <?php else: ?>
+                            <a href="<?= site_url('customer/tickets') ?>" class="btn btn-outline-primary-custom btn-sm px-3">
+                                <i class="bi bi-qr-code me-1"></i> Tiket Saya
+                            </a>
+                            <a href="<?= site_url('customer/dashboard') ?>" class="btn btn-outline-primary-custom btn-sm px-3">
+                                <i class="bi bi-person-circle me-1"></i> <?= esc((string) session()->get('user_name')) ?>
+                            </a>
+                        <?php endif; ?>
+                        <form method="post" action="<?= site_url('logout') ?>" class="m-0">
+                            <?= csrf_field() ?>
+                            <button type="submit" class="btn btn-secondary-custom btn-sm px-3">Keluar</button>
+                        </form>
+                    <?php else: ?>
+                        <a href="<?= site_url('login') ?>" class="btn btn-outline-primary-custom btn-sm px-3">Masuk</a>
+                        <a href="<?= site_url('register') ?>" class="btn btn-secondary-custom btn-sm px-3">Daftar</a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -63,7 +82,7 @@
         <div class="container py-5">
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="#beranda">
+                    <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="<?= site_url('/') ?>">
                         <span class="brand-mark brand-mark-light d-inline-flex align-items-center justify-content-center">
                             <i class="bi bi-ticket-perforated-fill"></i>
                         </span>
@@ -73,39 +92,39 @@
                         Platform pemesanan dan pengelolaan tiket digital yang mudah digunakan, aman, transparan, dan efisien bagi penyelenggara maupun pelanggan.
                     </p>
                     <span class="badge prototype-badge">
-                        <i class="bi bi-layers me-1"></i> Prototype Landing Page • CodeIgniter 4
+                        <i class="bi bi-layers me-1"></i> CodeIgniter 4 • PostgreSQL 16
                     </span>
                 </div>
 
                 <div class="col-6 col-lg-2 offset-lg-1">
                     <h6 class="footer-heading">Navigasi</h6>
                     <ul class="list-unstyled footer-links">
-                        <li><a href="#beranda">Beranda</a></li>
-                        <li><a href="#kategori">Kategori Acara</a></li>
-                        <li><a href="#populer">Event Populer</a></li>
-                        <li><a href="#terbaru">Event Terbaru</a></li>
-                        <li><a href="#cara-pesan">Cara Pesan</a></li>
+                        <li><a href="<?= site_url('/') ?>">Beranda</a></li>
+                        <li><a href="<?= site_url('events') ?>">Katalog Acara</a></li>
+                        <li><a href="<?= site_url('/') ?>#kategori">Kategori Acara</a></li>
+                        <li><a href="<?= site_url('/') ?>#populer">Event Populer</a></li>
+                        <li><a href="<?= site_url('/') ?>#cara-pesan">Cara Pesan</a></li>
                     </ul>
                 </div>
 
                 <div class="col-6 col-lg-3">
                     <h6 class="footer-heading">Jenis Tiket</h6>
                     <ul class="list-unstyled footer-links">
-                        <li><a href="#kategori" class="footer-cat-link" data-category="seminar-workshop">Seminar &amp; Workshop</a></li>
-                        <li><a href="#kategori" class="footer-cat-link" data-category="konser-pertunjukan">Konser &amp; Pertunjukan</a></li>
-                        <li><a href="#kategori" class="footer-cat-link" data-category="kegiatan-pendidikan">Kegiatan Pendidikan</a></li>
-                        <li><a href="#kategori" class="footer-cat-link" data-category="festival-pameran">Festival &amp; Pameran</a></li>
-                        <li><a href="#kategori" class="footer-cat-link" data-category="kegiatan-komunitas">Kegiatan Komunitas</a></li>
+                        <li><a href="<?= site_url('events?category=seminar-workshop') ?>">Seminar &amp; Workshop</a></li>
+                        <li><a href="<?= site_url('events?category=konser-pertunjukan') ?>">Konser &amp; Pertunjukan</a></li>
+                        <li><a href="<?= site_url('events?category=kegiatan-pendidikan') ?>">Kegiatan Pendidikan</a></li>
+                        <li><a href="<?= site_url('events?category=festival-pameran') ?>">Festival &amp; Pameran</a></li>
+                        <li><a href="<?= site_url('events?category=kegiatan-komunitas') ?>">Kegiatan Komunitas</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-2">
                     <h6 class="footer-heading">Portal</h6>
                     <ul class="list-unstyled footer-links">
-                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#authModal" data-auth-tab="login">Customer Portal</a></li>
-                        <li><a href="#" class="prototype-action" data-action-label="Portal Event Organizer">Event Organizer</a></li>
-                        <li><a href="#" class="prototype-action" data-action-label="Halaman QR Check-in Petugas">Ticket Officer</a></li>
-                        <li><a href="#" class="prototype-action" data-action-label="Dashboard Admin">Super Admin</a></li>
+                        <li><a href="<?= site_url('customer/dashboard') ?>">Customer Portal</a></li>
+                        <li><a href="<?= site_url('admin/dashboard') ?>">Event Organizer</a></li>
+                        <li><a href="<?= site_url('officer/scanner') ?>">Ticket Officer</a></li>
+                        <li><a href="<?= site_url('admin/dashboard') ?>">Super Admin</a></li>
                     </ul>
                 </div>
             </div>
@@ -114,7 +133,7 @@
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-white-50">
                 <span>&copy; <?= date('Y') ?> TIKETIN — Online Ticket Booking &amp; Management System.</span>
-                <span>Dibangun dengan CodeIgniter 4 &amp; Bootstrap 5 (minSys Prototype)</span>
+                <span>Dibangun dengan CodeIgniter 4, PostgreSQL 16 &amp; Bootstrap 5</span>
             </div>
         </div>
     </footer>
