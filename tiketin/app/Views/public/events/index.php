@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/public') ?>
 
 <?= $this->section('content') ?>
-<section class="py-4" style="background: linear-gradient(135deg, #0C2A54 0%, #123B72 55%, #1E4FA8 100%);">
+<section class="py-4 tiketin-photo-banner catalog-hero-banner">
     <div class="container py-3">
         <div class="row align-items-center g-3">
             <div class="col-lg-5 text-white">
@@ -65,8 +65,8 @@
                     <div class="col-md-6 col-lg-3">
                         <article class="card event-card h-100 border-0">
                             <?php if (! empty($ev['poster'])): ?>
-                                <div class="event-poster p-0" style="background: #123B72;">
-                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $ev['poster'])) ?>" alt="<?= esc($ev['event_name']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                <div class="event-poster event-poster-has-img">
+                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $ev['poster'])) ?>" alt="<?= esc($ev['event_name']) ?>" class="event-poster-img">
                                     <span class="badge event-cat-badge position-absolute top-0 start-0 m-2"><?= esc($ev['category_name']) ?></span>
                                     <span class="event-date-pill position-absolute bottom-0 start-0 m-2">
                                         <i class="bi bi-calendar-event me-1"></i> <?= esc($ev['event_date']) ?>

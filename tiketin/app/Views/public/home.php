@@ -7,7 +7,7 @@ $formatRupiah = static fn (float $amount): string => 'Rp' . number_format($amoun
 ?>
 
 <!-- HERO SECTION -->
-<section id="beranda" class="hero-section">
+<section id="beranda" class="hero-section tiketin-photo-banner">
     <div class="container position-relative">
         <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-7">
@@ -169,8 +169,8 @@ $formatRupiah = static fn (float $amount): string => 'Rp' . number_format($amoun
                     <div class="col-md-6 col-lg-3">
                         <article class="card event-card h-100 border-0">
                             <?php if (! empty($event['poster'])): ?>
-                                <div class="event-poster p-0" style="background: #123B72;">
-                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                <div class="event-poster event-poster-has-img">
+                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="event-poster-img">
                                     <span class="badge event-cat-badge position-absolute top-0 start-0 m-2"><?= esc($event['category_name']) ?></span>
                                     <span class="event-date-pill position-absolute bottom-0 start-0 m-2">
                                         <i class="bi bi-calendar-event me-1"></i> <?= esc($event['event_date']) ?>
@@ -259,8 +259,8 @@ $formatRupiah = static fn (float $amount): string => 'Rp' . number_format($amoun
                     <div class="col-md-6 col-lg-3">
                         <article class="card event-card h-100 border-0">
                             <?php if (! empty($event['poster'])): ?>
-                                <div class="event-poster p-0" style="background: #123B72;">
-                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="w-100 h-100" style="object-fit: cover;">
+                                <div class="event-poster event-poster-has-img">
+                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="event-poster-img">
                                     <span class="badge event-cat-badge position-absolute top-0 start-0 m-2"><?= esc($event['category_name']) ?></span>
                                     <span class="event-date-pill position-absolute bottom-0 start-0 m-2">
                                         <i class="bi bi-calendar-event me-1"></i> <?= esc($event['event_date']) ?>

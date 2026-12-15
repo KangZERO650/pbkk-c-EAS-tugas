@@ -52,8 +52,19 @@
                 <?php foreach ($events as $ev): ?>
                     <tr>
                         <td>
-                            <div class="fw-semibold small"><?= esc($ev['event_name']) ?></div>
-                            <div class="text-muted" style="font-size: 0.78rem;"><i class="bi bi-geo-alt me-1"></i><?= esc($ev['venue']) ?></div>
+                            <div class="d-flex align-items-center gap-2">
+                                <?php if (! empty($ev['poster'])): ?>
+                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $ev['poster'])) ?>" alt="<?= esc($ev['event_name']) ?>" class="admin-event-thumb">
+                                <?php else: ?>
+                                    <div class="admin-event-thumb-placeholder" aria-hidden="true">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </div>
+                                <?php endif; ?>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold small"><?= esc($ev['event_name']) ?></div>
+                                    <div class="text-muted" style="font-size: 0.78rem;"><i class="bi bi-geo-alt me-1"></i><?= esc($ev['venue']) ?></div>
+                                </div>
+                            </div>
                         </td>
                         <td class="small"><?= esc($ev['category_name']) ?></td>
                         <td class="small text-nowrap">

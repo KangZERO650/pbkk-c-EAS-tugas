@@ -86,11 +86,24 @@ $action = $isEdit ? site_url('admin/events/' . $event['id']) : site_url('admin/e
             </div>
 
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Poster Acara <span class="text-muted fw-normal">(JPG/PNG/WEBP, maks. 2 MB)</span></label>
-                <input type="file" name="poster" accept="image/jpeg,image/png,image/webp" class="form-control">
-                <?php if ($isEdit && ! empty($event['poster'])): ?>
-                    <div class="mt-2">
-                        <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="Poster" class="rounded border" style="max-height: 110px;">
+                <label for="posterInput" class="form-label small fw-semibold">
+                    Thumbnail / Poster Acara <span class="text-muted fw-normal">(JPG/PNG/WEBP, maks. 2 MB, ideal 16:10)</span>
+                </label>
+                <input type="file" id="posterInput" name="poster" accept="image/jpeg,image/png,image/webp" class="form-control">
+                <?php $hasExistingPoster = $isEdit && ! empty($event['poster']); ?>
+                <div id="posterPreviewWrapper" class="mt-2 <?= $hasExistingPoster ? '' : 'd-none' ?>">
+                    <div class="event-thumb-preview-box">
+                        <img id="posterPreviewImg"
+                             src="<?= $hasExistingPoster ? base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) : '' ?>"
+                             alt="Preview Thumbnail Acara">
+                    </div>
+                </div>
+                <?php if ($hasExistingPoster): ?>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="remove_poster" value="1" id="removePosterCheck">
+                        <label class="form-check-label small text-danger" for="removePosterCheck">
+                            Hapus thumbnail saat ini (kembali ke tampilan default)
+                        </label>
                     </div>
                 <?php endif; ?>
             </div>
@@ -123,4 +136,56 @@ $action = $isEdit ? site_url('admin/events/' . $event['id']) : site_url('admin/e
         </div>
     </form>
 </div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+(() => {
+    const input = document.getElementById('posterInput');
+    const wrapper = document.getElementById('posterPreviewWrapper');
+    const img = document.getElementById('posterPreviewImg');
+    const removeCheck = document.getElementById('removePosterCheck');
+    if (!input || !wrapper || !img) return;
+
+    const initialSrc = img.getAttribute('src') || '';
+    let activeObjectUrl = null;
+
+    input.addEventListener('change', () => {
+        if (activeObjectUrl) {
+            URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = null;
+        }
+        const file = input.files && input.files[0];
+        if (file) {
+            activeObjectUrl = URL.createObjectURL(file);
+            img.src = activeObjectUrl;
+            img.style.opacity = '1';
+            wrapper.classList.remove('d-none');
+            if (removeCheck) removeCheck.checked = false;
+        } else if (initialSrc) {
+            img.src = initialSrc;
+            wrapper.classList.remove('d-none');
+        } else {
+            img.removeAttribute('src');
+            wrapper.classList.add('d-none');
+        }
+    });
+
+    if (removeCheck) {
+        removeCheck.addEventListener('change', () => {
+            if (removeCheck.checked) {
+                input.value = '';
+                if (activeObjectUrl) {
+                    URL.revokeObjectURL(activeObjectUrl);
+                    activeObjectUrl = null;
+                }
+                if (initialSrc) img.src = initialSrc;
+                img.style.opacity = '0.3';
+            } else {
+                img.style.opacity = '1';
+            }
+        });
+    }
+})();
+</script>
 <?= $this->endSection() ?>

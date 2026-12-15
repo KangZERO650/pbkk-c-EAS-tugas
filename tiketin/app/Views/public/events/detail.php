@@ -16,8 +16,8 @@
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm overflow-hidden mb-4" style="border-radius: 18px;">
                     <?php if (! empty($event['poster'])): ?>
-                        <div style="max-height: 360px; overflow: hidden; background: #123B72;">
-                            <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="w-100" style="max-height: 360px; object-fit: cover;">
+                        <div style="max-height: 360px; overflow: hidden; background: #0C2A54;">
+                            <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="event-detail-poster-img">
                         </div>
                     <?php else: ?>
                         <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #123B72 0%, #2563EB 100%);">

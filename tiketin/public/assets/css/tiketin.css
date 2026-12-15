@@ -19,6 +19,26 @@
     --tiketin-text: #0F172A;
     --tiketin-muted: #475569;
     --tiketin-border: #E2E8F0;
+
+    /* === HERO & CATALOG BANNER PHOTO FINE-TUNE CONTROLS ===
+       Ubah nilai di bawah lalu refresh browser (Ctrl+F5), atau geser live di DevTools (F12 -> <html>):
+       - --hero-bg-pos-x    : 0% (kiri) | 50% (tengah) | 100% (kanan)
+       - --hero-bg-pos-y    : 0% (atas) | 45% (default Fuji & Pagoda konsisten di / & /events) | 100% (bawah)
+       - --catalog-bg-pos-y : otomatis mengikuti --hero-bg-pos-y (boleh diisi % terpisah jika perlu)
+       - --hero-bg-scale    : 1 (standar cover) .. 1.35 (zoom in)
+       - --hero-overlay-*   : ubah angka alpha ke-4 (0.0 transparan .. 1.0 biru solid pekat)
+    */
+    --hero-bg-pos-x: 50%;
+    --hero-bg-pos-y: 45%;
+    --catalog-bg-pos-y: var(--hero-bg-pos-y);
+    --hero-bg-scale: 1;
+    --hero-overlay-start: rgba(12, 42, 84, 0.84);
+    --hero-overlay-mid: rgba(18, 59, 114, 0.74);
+    --hero-overlay-end: rgba(30, 79, 168, 0.64);
+
+    /* === EVENT THUMBNAIL DEFAULT FOCAL POINT === */
+    --event-thumb-pos-x: 50%;
+    --event-thumb-pos-y: 50%;
 }
 
 html {
@@ -140,22 +160,53 @@ h1, h2, h3, h4, h5, h6,
     color: var(--tiketin-primary);
 }
 
-/* Hero Section */
-.hero-section {
-    background: linear-gradient(135deg, var(--tiketin-primary-dark) 0%, var(--tiketin-primary) 52%, #1E4FA8 100%);
+/* Hero & Catalog Photo Banner (Shared consistent framing + blue overlay) */
+.tiketin-photo-banner {
+    background-color: var(--tiketin-primary-dark);
     color: #FFFFFF;
-    padding: 4.25rem 0 4.5rem;
     position: relative;
     overflow: hidden;
+    isolation: isolate;
 }
 
-.hero-section::before {
+.tiketin-photo-banner::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 26px 26px;
+    background-image: url('../img/hero-bg.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: var(--hero-bg-pos-x) var(--banner-pos-y, var(--hero-bg-pos-y));
+    transform: scale(var(--hero-bg-scale));
+    transform-origin: center center;
+    z-index: 0;
     pointer-events: none;
+}
+
+.tiketin-photo-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(135deg, var(--hero-overlay-start) 0%, var(--hero-overlay-mid) 52%, var(--hero-overlay-end) 100%);
+    background-size: 26px 26px, 100% 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.tiketin-photo-banner > .container {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-section {
+    padding: 4.25rem 0 4.5rem;
+    --banner-pos-y: var(--hero-bg-pos-y);
+}
+
+.catalog-hero-banner {
+    --banner-pos-y: var(--catalog-bg-pos-y);
 }
 
 .hero-pill {
@@ -357,6 +408,90 @@ h1, h2, h3, h4, h5, h6,
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+}
+
+.event-poster-has-img {
+    padding: 0;
+    background: var(--tiketin-primary-dark);
+}
+
+.event-poster-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--event-thumb-pos-x) var(--event-thumb-pos-y);
+    transition: transform 0.3s ease;
+}
+
+.event-card:hover .event-poster-img {
+    transform: scale(1.04);
+}
+
+.event-poster-has-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(12, 42, 84, 0.42) 0%,
+        rgba(12, 42, 84, 0.06) 45%,
+        rgba(12, 42, 84, 0.52) 100%
+    );
+    pointer-events: none;
+}
+
+.event-poster-has-img .event-cat-badge,
+.event-poster-has-img .event-date-pill {
+    z-index: 1;
+}
+
+.event-detail-poster-img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    object-position: var(--event-thumb-pos-x) var(--event-thumb-pos-y);
+    display: block;
+}
+
+.admin-event-thumb {
+    width: 56px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    object-position: var(--event-thumb-pos-x) var(--event-thumb-pos-y);
+    flex-shrink: 0;
+    border: 1px solid var(--tiketin-border);
+}
+
+.admin-event-thumb-placeholder {
+    width: 56px;
+    height: 40px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--tiketin-primary) 0%, var(--tiketin-secondary) 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.event-thumb-preview-box {
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--tiketin-border);
+    background: var(--tiketin-bg);
+}
+
+.event-thumb-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--event-thumb-pos-x) var(--event-thumb-pos-y);
+    display: block;
 }
 
 .event-poster-icon {

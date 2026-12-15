@@ -8,6 +8,8 @@ services:
       - "8080:80"
     volumes:
       - ./tiketin:/var/www/html
+      - tiketin_vendor:/var/www/html/vendor
+      - tiketin_writable:/var/www/html/writable
     depends_on:
       db:
         condition: service_healthy
@@ -34,3 +36,5 @@ services:
 
 volumes:
   tiketin_pgdata:
+  tiketin_vendor:
+  tiketin_writable:

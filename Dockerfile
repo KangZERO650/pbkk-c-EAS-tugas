@@ -21,4 +21,4 @@ RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 WORKDIR /var/www/html
 EXPOSE 80
 
-CMD ["sh", "-c", "mkdir -p /var/www/html/writable/cache /var/www/html/writable/logs /var/www/html/writable/session /var/www/html/writable/debugbar /var/www/html/writable/uploads /var/www/html/public/uploads/posters && chown -R www-data:www-data /var/www/html/writable /var/www/html/public/uploads/posters && chmod -R 775 /var/www/html/writable /var/www/html/public/uploads/posters && exec apache2-foreground"]
+CMD ["sh", "-c", "mkdir -p /var/www/html/writable/cache /var/www/html/writable/logs /var/www/html/writable/session /var/www/html/writable/debugbar /var/www/html/writable/uploads /var/www/html/public/uploads/posters && chown -R www-data:www-data /var/www/html/writable /var/www/html/public/uploads/posters && chmod -R 775 /var/www/html/writable /var/www/html/public/uploads/posters && if [ ! -f /var/www/html/vendor/autoload.php ]; then echo '[TIKETIN] Bootstrapping vendor volume from composer.lock...' && php -d memory_limit=256M /usr/bin/composer install --no-interaction --prefer-dist; fi && exec apache2-foreground"]

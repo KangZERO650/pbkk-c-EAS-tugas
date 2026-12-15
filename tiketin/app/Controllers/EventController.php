@@ -331,6 +331,12 @@ class EventController extends BaseController
                     @unlink($oldPath);
                 }
             }
+        } elseif ((string) $this->request->getPost('remove_poster') === '1' && ! empty($event['poster'])) {
+            $payload['poster'] = null;
+            $oldPath           = FCPATH . 'uploads/posters/' . basename((string) $event['poster']);
+            if (is_file($oldPath)) {
+                @unlink($oldPath);
+            }
         }
 
         $eventModel->skipValidation(true)->update($id, $payload);

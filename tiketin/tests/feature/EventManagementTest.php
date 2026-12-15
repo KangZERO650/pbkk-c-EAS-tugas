@@ -56,11 +56,13 @@ final class EventManagementTest extends CIUnitTestCase
     {
         $home = $this->get('/');
         $home->assertStatus(200);
+        $home->assertSee('tiketin-photo-banner');
         $home->assertSee('Indonesia Tech &amp; AI Summit 2026');
         $home->assertDontSee('id="eventDetailModal"');
 
         $catalog = $this->get('events?q=surabaya&category=festival-pameran');
         $catalog->assertStatus(200);
+        $catalog->assertSee('catalog-hero-banner');
         $catalog->assertSee('Surabaya Creative &amp; Culinary Fest');
 
         $detail = $this->get('events/indonesia-tech-ai-summit-2026');
@@ -154,5 +156,65 @@ final class EventManagementTest extends CIUnitTestCase
         $saved = (new EventCategoryModel())->findBySlug('olahraga-e-sports');
         $this->assertNotNull($saved);
         $this->assertSame('Olahraga & E-Sports', $saved['category_name']);
+    }
+
+    public function testEventThumbnailDisplayAndRemovalClearsPosterFile(): void
+    {
+        $userModel  = new UserModel();
+        $eventModel = new EventModel();
+
+        $admin        = $userModel->findWithRoleByEmail('admin@tiketin.local');
+        $adminSession = $this->makeSession($admin, 'admin');
+        $event        = $eventModel->where('slug', 'indonesia-tech-ai-summit-2026')->first();
+        $this->assertNotNull($event);
+
+        $dummyFile = 'test_thumb_' . bin2hex(random_bytes(4)) . '.jpg';
+        $fullPath  = FCPATH . 'uploads/posters/' . $dummyFile;
+        file_put_contents($fullPath, "\xFF\xD8\xFF\xE0dummy-jpeg");
+
+        try {
+            $eventModel->skipValidation(true)->update((int) $event['id'], ['poster' => $dummyFile]);
+
+            // Thumbnail tampil di Beranda, Katalog, dan tabel Admin Events
+            $homeRes = $this->get('/');
+            $homeRes->assertStatus(200);
+            $homeRes->assertSee($dummyFile);
+            $homeRes->assertSee('event-poster-img');
+
+            $catRes = $this->get('events');
+            $catRes->assertStatus(200);
+            $catRes->assertSee($dummyFile);
+            $catRes->assertSee('event-poster-img');
+
+            $adminRes = $this->withSession($adminSession)->get('admin/events');
+            $adminRes->assertStatus(200);
+            $adminRes->assertSee($dummyFile);
+            $adminRes->assertSee('admin-event-thumb');
+
+            // Hapus thumbnail melalui checkbox remove_poster=1
+            $resUpdate = $this->postWithCsrf('admin/events/' . $event['id'], [
+                'category_id'   => $event['category_id'],
+                'organizer_id'  => $event['organizer_id'],
+                'event_name'    => $event['event_name'],
+                'slug'          => $event['slug'],
+                'description'   => $event['description'],
+                'event_date'    => $event['event_date'],
+                'start_time'    => substr((string) $event['start_time'], 0, 5),
+                'end_time'      => substr((string) $event['end_time'], 0, 5),
+                'venue'         => $event['venue'],
+                'address'       => $event['address'],
+                'status'        => $event['status'],
+                'remove_poster' => '1',
+            ], $adminSession);
+            $resUpdate->assertRedirectTo(site_url('admin/events'));
+
+            $updated = $eventModel->find((int) $event['id']);
+            $this->assertNull($updated['poster']);
+            $this->assertFileDoesNotExist($fullPath);
+        } finally {
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
     }
 }
