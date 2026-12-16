@@ -11,23 +11,23 @@ $queryStr = http_build_query([
 ?>
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
-        <h4 class="fw-bold mb-1" style="color: #123B72;">Laporan &amp; Rekapitulasi</h4>
-        <p class="small text-muted mb-0">Pilih jenis laporan PRD (FR-061 s.d. FR-067), saring periode/acara, dan ekspor ke PDF atau Excel.</p>
+        <h2 class="h4 fw-bold text-ink mb-1">Laporan dan rekapitulasi</h2>
+        <p class="small text-ink-muted mb-0">Pilih jenis laporan, saring periode atau acara, lalu ekspor ke PDF atau Excel.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="<?= site_url('admin/reports/export/pdf?' . $queryStr) ?>" class="btn btn-danger btn-sm px-3">
+        <a href="<?= site_url('admin/reports/export/pdf?' . $queryStr) ?>" class="btn btn-hanko btn-sm px-3">
             <i class="bi bi-file-earmark-pdf me-1"></i> Ekspor PDF
         </a>
-        <a href="<?= site_url('admin/reports/export/excel?' . $queryStr) ?>" class="btn btn-success btn-sm px-3">
+        <a href="<?= site_url('admin/reports/export/excel?' . $queryStr) ?>" class="btn btn-ink-outline btn-sm px-3">
             <i class="bi bi-file-earmark-excel me-1"></i> Ekspor Excel (.xlsx)
         </a>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm p-3 mb-4" style="border-radius: 14px;">
+<div class="surface-panel p-3 mb-4">
     <form method="get" action="<?= site_url('admin/reports') ?>" class="row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Jenis Laporan</label>
+            <label class="form-label small fw-semibold text-ink mb-1">Jenis laporan</label>
             <select name="type" class="form-select form-select-sm">
                 <?php foreach ($reportTypes as $key => $label): ?>
                     <option value="<?= esc($key) ?>" <?= $report['type'] === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
@@ -35,9 +35,9 @@ $queryStr = http_build_query([
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Acara</label>
+            <label class="form-label small fw-semibold text-ink mb-1">Acara</label>
             <select name="event_id" class="form-select form-select-sm">
-                <option value="">Semua Acara</option>
+                <option value="">Semua acara</option>
                 <?php foreach ($events as $ev): ?>
                     <option value="<?= esc((string) $ev['id']) ?>" <?= (string) $filters['event_id'] === (string) $ev['id'] ? 'selected' : '' ?>>
                         <?= esc($ev['event_name']) ?>
@@ -46,25 +46,25 @@ $queryStr = http_build_query([
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Dari Tanggal</label>
-            <input type="date" name="date_from" value="<?= esc($filters['date_from']) ?>" class="form-control form-control-sm">
+            <label class="form-label small fw-semibold text-ink mb-1">Dari tanggal</label>
+            <input type="date" name="date_from" value="<?= esc($filters['date_from']) ?>" class="form-control form-control-sm tabular-nums">
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Sampai</label>
-            <input type="date" name="date_to" value="<?= esc($filters['date_to']) ?>" class="form-control form-control-sm">
+            <label class="form-label small fw-semibold text-ink mb-1">Sampai</label>
+            <input type="date" name="date_to" value="<?= esc($filters['date_to']) ?>" class="form-control form-control-sm tabular-nums">
         </div>
         <div class="col-md-2 d-grid">
-            <button type="submit" class="btn btn-primary btn-sm">Tampilkan</button>
+            <button type="submit" class="btn btn-ink btn-sm">Tampilkan</button>
         </div>
     </form>
 </div>
 
-<div class="card border-0 shadow-sm p-4" style="border-radius: 14px;">
+<div class="surface-panel p-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h6 class="fw-bold mb-0" style="color: #123B72;"><?= esc($report['title']) ?></h6>
+        <h3 class="h6 fw-bold text-ink mb-0"><?= esc($report['title']) ?></h3>
         <div class="d-flex flex-wrap gap-2">
             <?php foreach ($report['summary'] as $k => $v): ?>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <span class="badge-chip tabular-nums">
                     <?= esc($k) ?>: <?= is_float($v) ? number_format($v, 0, ',', '.') : esc((string) $v) ?>
                 </span>
             <?php endforeach; ?>
@@ -73,7 +73,7 @@ $queryStr = http_build_query([
 
     <div class="table-responsive">
         <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <?php foreach ($report['columns'] as $col): ?>
                         <th class="small"><?= esc($col) ?></th>
@@ -82,12 +82,12 @@ $queryStr = http_build_query([
             </thead>
             <tbody>
                 <?php if ($report['rows'] === []): ?>
-                    <tr><td colspan="<?= count($report['columns']) ?>" class="text-center small text-muted py-4">Tidak ada data untuk filter ini.</td></tr>
+                    <tr><td colspan="<?= count($report['columns']) ?>" class="text-center small text-ink-muted py-4">Tidak ada data untuk filter ini.</td></tr>
                 <?php else: ?>
                     <?php foreach ($report['rows'] as $row): ?>
                         <tr>
                             <?php foreach ($row as $cell): ?>
-                                <td class="small"><?= is_float($cell) ? number_format($cell, 0, ',', '.') : esc((string) $cell) ?></td>
+                                <td class="small tabular-nums"><?= is_float($cell) ? number_format($cell, 0, ',', '.') : esc((string) $cell) ?></td>
                             <?php endforeach; ?>
                         </tr>
                     <?php endforeach; ?>

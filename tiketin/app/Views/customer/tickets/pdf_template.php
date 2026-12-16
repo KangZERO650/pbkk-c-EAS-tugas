@@ -3,26 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <title>E-Ticket <?= esc($ticket['ticket_code']) ?></title>
+    <?php
+    $statusBg = match ((string) $ticket['status']) {
+        'Valid'     => '#0F8A5F',
+        'Cancelled' => '#D9381E',
+        default     => '#5A6270',
+    };
+    ?>
     <style>
-        body { font-family: 'DejaVu Sans', sans-serif; color: #0F172A; margin: 0; padding: 18px; background: #F1F5F9; }
-        .ticket-box { background: #FFFFFF; border: 2px solid #123B72; border-radius: 10px; overflow: hidden; }
-        .header { background: #123B72; color: #FFFFFF; padding: 14px 20px; }
+        body { font-family: 'DejaVu Sans', sans-serif; color: #1C1F24; margin: 0; padding: 18px; background: #F6F6F5; }
+        .ticket-box { background: #FFFFFF; border: 1.5px solid #1C1F24; border-radius: 8px; overflow: hidden; }
+        .header { background: #1C1F24; color: #FFFFFF; padding: 14px 20px; border-bottom: 3px solid #D9381E; }
         .header table { width: 100%; border-collapse: collapse; }
-        .brand { font-size: 18px; font-weight: bold; letter-spacing: 1px; }
-        .badge { display: inline-block; background: #F59E0B; color: #0F172A; font-weight: bold; font-size: 11px; padding: 4px 10px; border-radius: 4px; }
+        .brand { font-size: 17px; font-weight: bold; letter-spacing: 0.5px; }
+        .brand-sub { font-size: 9px; color: #C5CAD2; margin-top: 2px; }
+        .badge { display: inline-block; background: <?= $statusBg ?>; color: #FFFFFF; font-weight: bold; font-size: 10px; padding: 4px 10px; border-radius: 4px; }
         .body { padding: 18px 20px; }
         .layout { width: 100%; border-collapse: collapse; }
         .layout td { vertical-align: top; }
-        .title { font-size: 17px; font-weight: bold; color: #123B72; margin: 0 0 6px; }
-        .cat { font-size: 12px; color: #2563EB; font-weight: bold; margin-bottom: 12px; }
+        .title { font-size: 17px; font-weight: bold; color: #1C1F24; margin: 0 0 6px; }
+        .cat { display: inline-block; font-size: 10px; color: #D9381E; font-weight: bold; border: 1px solid #D9381E; padding: 2px 8px; border-radius: 3px; margin-bottom: 12px; }
         .meta { width: 100%; border-collapse: collapse; font-size: 11px; }
-        .meta td { padding: 4px 0; }
-        .label { color: #64748B; width: 115px; }
-        .val { font-weight: bold; color: #0F172A; }
-        .qr-cell { width: 170px; text-align: center; border-left: 1px dashed #CBD5E1; padding-left: 16px; }
-        .qr-img { width: 145px; height: 145px; border: 1px solid #E2E8F0; padding: 4px; }
-        .token { font-size: 9px; color: #475569; margin-top: 4px; word-break: break-all; }
-        .footer { background: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 8px 20px; font-size: 9px; color: #64748B; }
+        .meta td { padding: 4px 0; border-bottom: 1px solid #ECEEF0; }
+        .meta tr:last-child td { border-bottom: none; }
+        .label { color: #5A6270; width: 115px; }
+        .val { font-weight: bold; color: #1C1F24; }
+        .qr-cell { width: 174px; text-align: center; border-left: 1.5px dashed #DCDFE4; padding-left: 16px; }
+        .qr-img { width: 144px; height: 144px; border: 1px solid #DCDFE4; padding: 5px; background: #FFFFFF; }
+        .token { font-size: 9px; color: #5A6270; margin-top: 5px; word-break: break-all; }
+        .token strong { color: #1C1F24; }
+        .footer { background: #FAFAFA; border-top: 1px solid #DCDFE4; padding: 9px 20px; font-size: 9px; color: #5A6270; }
     </style>
 </head>
 <body>
@@ -30,8 +40,13 @@
         <div class="header">
             <table>
                 <tr>
-                    <td class="brand">TIKETIN — E-TICKET RESMI</td>
-                    <td style="text-align: right;"><span class="badge">STATUS: <?= esc(strtoupper((string) $ticket['status'])) ?></span></td>
+                    <td>
+                        <div class="brand">TIKETIN</div>
+                        <div class="brand-sub">E-Ticket resmi gerbang check-in</div>
+                    </td>
+                    <td style="text-align: right; vertical-align: middle;">
+                        <span class="badge">Status: <?= esc((string) $ticket['status']) ?></span>
+                    </td>
                 </tr>
             </table>
         </div>
@@ -41,15 +56,15 @@
                 <tr>
                     <td style="padding-right: 16px;">
                         <div class="title"><?= esc($ticket['event_name']) ?></div>
-                        <div class="cat">Kategori Tiket: <?= esc($ticket['ticket_name']) ?></div>
+                        <div class="cat"><?= esc($ticket['ticket_name']) ?></div>
 
                         <table class="meta">
-                            <tr><td class="label">Nomor Tiket</td><td class="val"><?= esc($ticket['ticket_code']) ?></td></tr>
-                            <tr><td class="label">Nomor Booking</td><td class="val"><?= esc($ticket['booking_code']) ?></td></tr>
-                            <tr><td class="label">Nama Peserta</td><td class="val"><?= esc($ticket['attendee_name']) ?></td></tr>
-                            <tr><td class="label">Email Peserta</td><td class="val"><?= esc($ticket['attendee_email']) ?></td></tr>
-                            <tr><td class="label">Tanggal &amp; Jam</td><td class="val"><?= esc($ticket['event_date']) ?> | <?= esc(substr((string) $ticket['start_time'], 0, 5)) ?> - <?= esc(substr((string) $ticket['end_time'], 0, 5)) ?> WIB</td></tr>
-                            <tr><td class="label">Lokasi / Venue</td><td class="val"><?= esc($ticket['venue']) ?></td></tr>
+                            <tr><td class="label">Nomor tiket</td><td class="val"><?= esc($ticket['ticket_code']) ?></td></tr>
+                            <tr><td class="label">Nomor booking</td><td class="val"><?= esc($ticket['booking_code']) ?></td></tr>
+                            <tr><td class="label">Nama peserta</td><td class="val"><?= esc($ticket['attendee_name']) ?></td></tr>
+                            <tr><td class="label">Email peserta</td><td class="val"><?= esc($ticket['attendee_email']) ?></td></tr>
+                            <tr><td class="label">Tanggal dan jam</td><td class="val"><?= esc($ticket['event_date']) ?> | <?= esc(substr((string) $ticket['start_time'], 0, 5)) ?> - <?= esc(substr((string) $ticket['end_time'], 0, 5)) ?> WIB</td></tr>
+                            <tr><td class="label">Lokasi / venue</td><td class="val"><?= esc($ticket['venue']) ?></td></tr>
                             <?php if (! empty($ticket['address'])): ?>
                                 <tr><td class="label">Alamat</td><td class="val"><?= esc($ticket['address']) ?></td></tr>
                             <?php endif; ?>
@@ -58,7 +73,7 @@
                     <td class="qr-cell">
                         <img src="<?= esc($qrDataUri) ?>" alt="QR Code" class="qr-img">
                         <div class="token"><strong><?= esc($ticket['ticket_code']) ?></strong></div>
-                        <div class="token">Tunjukkan QR ini ke Ticket Officer saat check-in.</div>
+                        <div class="token">Tunjukkan kode QR ini ke petugas saat check-in.</div>
                     </td>
                 </tr>
             </table>

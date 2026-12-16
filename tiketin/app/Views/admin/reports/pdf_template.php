@@ -4,19 +4,24 @@
     <meta charset="UTF-8">
     <title><?= esc($report['title']) ?></title>
     <style>
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #0F172A; }
-        h1 { color: #123B72; font-size: 16px; margin: 0 0 4px; }
-        .meta { color: #64748B; font-size: 9px; margin-bottom: 12px; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #1C1F24; margin: 0; padding: 14px; }
+        .doc-header { border-bottom: 2.5px solid #D9381E; padding-bottom: 8px; margin-bottom: 12px; }
+        .doc-brand { font-size: 9px; font-weight: bold; color: #D9381E; letter-spacing: 0.6px; margin-bottom: 3px; }
+        h1 { color: #1C1F24; font-size: 15px; margin: 0 0 3px; }
+        .meta { color: #5A6270; font-size: 9px; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th { background: #123B72; color: #FFFFFF; padding: 6px 8px; text-align: left; font-size: 9.5px; }
-        td { border-bottom: 1px solid #CBD5E1; padding: 5px 8px; }
-        tr:nth-child(even) td { background: #F8FAFC; }
-        .summary { margin-top: 12px; padding: 8px 10px; background: #EFF6FF; border: 1px solid #BFDBFE; font-weight: bold; }
+        th { background: #1C1F24; color: #FFFFFF; padding: 6px 8px; text-align: left; font-size: 9.5px; }
+        td { border-bottom: 1px solid #DCDFE4; padding: 5px 8px; color: #1C1F24; }
+        tr:nth-child(even) td { background: #F6F6F5; }
+        .summary { margin-top: 12px; padding: 8px 10px; background: #F6F6F5; border: 1px solid #DCDFE4; border-left: 3px solid #D9381E; font-weight: bold; color: #1C1F24; }
     </style>
 </head>
 <body>
-    <h1>TIKETIN — <?= esc($report['title']) ?></h1>
-    <div class="meta">Dicetak pada: <?= esc($generatedAt) ?></div>
+    <div class="doc-header">
+        <div class="doc-brand">TIKETIN LAPORAN RESMI</div>
+        <h1><?= esc($report['title']) ?></h1>
+        <div class="meta">Dicetak pada: <?= esc($generatedAt) ?></div>
+    </div>
 
     <table>
         <thead>
@@ -28,7 +33,7 @@
         </thead>
         <tbody>
             <?php if ($report['rows'] === []): ?>
-                <tr><td colspan="<?= count($report['columns']) ?>" style="text-align: center; color: #64748B;">Tidak ada data.</td></tr>
+                <tr><td colspan="<?= count($report['columns']) ?>" style="text-align: center; color: #5A6270;">Tidak ada data.</td></tr>
             <?php else: ?>
                 <?php foreach ($report['rows'] as $row): ?>
                     <tr>

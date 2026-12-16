@@ -7,34 +7,34 @@ $action = $isEdit ? site_url('admin/users/' . $userRecord['id']) : site_url('adm
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h4 class="fw-bold mb-1" style="color: #123B72;"><?= $isEdit ? 'Edit Pengguna' : 'Tambah Pengguna Baru' ?></h4>
-        <p class="small text-muted mb-0">Lengkapi informasi akun dan hak akses role RBAC.</p>
+        <h2 class="h4 fw-bold text-ink mb-1"><?= $isEdit ? 'Edit pengguna' : 'Tambah pengguna baru' ?></h2>
+        <p class="small text-ink-muted mb-0">Lengkapi informasi akun dan hak akses role RBAC.</p>
     </div>
-    <a href="<?= site_url('admin/users') ?>" class="btn btn-outline-secondary btn-sm">
+    <a href="<?= site_url('admin/users') ?>" class="btn btn-ink-outline btn-sm">
         <i class="bi bi-arrow-left me-1"></i> Kembali
     </a>
 </div>
 
-<div class="card border-0 shadow-sm p-4" style="max-width: 680px; border-radius: 16px;">
+<div class="surface-panel p-4" style="max-width: 680px;">
     <form method="post" action="<?= $action ?>">
         <?= csrf_field() ?>
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Nama Lengkap</label>
+                <label class="form-label small fw-semibold text-ink">Nama lengkap</label>
                 <input type="text" name="name" value="<?= esc((string) old('name', $userRecord['name'] ?? '')) ?>" class="form-control" required>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Email</label>
+                <label class="form-label small fw-semibold text-ink">Email</label>
                 <input type="email" name="email" value="<?= esc((string) old('email', $userRecord['email'] ?? '')) ?>" class="form-control" required>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Nomor HP</label>
-                <input type="text" name="phone" value="<?= esc((string) old('phone', $userRecord['phone'] ?? '')) ?>" class="form-control">
+                <label class="form-label small fw-semibold text-ink">Nomor HP</label>
+                <input type="text" name="phone" value="<?= esc((string) old('phone', $userRecord['phone'] ?? '')) ?>" class="form-control tabular-nums">
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Role</label>
+                <label class="form-label small fw-semibold text-ink">Role</label>
                 <select name="role_id" class="form-select" required>
-                    <option value="">-- Pilih Role --</option>
+                    <option value="">-- Pilih role --</option>
                     <?php $selectedRole = (string) old('role_id', (string) ($userRecord['role_id'] ?? '')); ?>
                     <?php foreach ($roles as $r): ?>
                         <option value="<?= esc((string) $r['id']) ?>" <?= $selectedRole === (string) $r['id'] ? 'selected' : '' ?>>
@@ -44,7 +44,7 @@ $action = $isEdit ? site_url('admin/users/' . $userRecord['id']) : site_url('adm
                 </select>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Status Akun</label>
+                <label class="form-label small fw-semibold text-ink">Status akun</label>
                 <?php $selectedStatus = (string) old('status', $userRecord['status'] ?? 'active'); ?>
                 <select name="status" class="form-select" required>
                     <option value="active" <?= $selectedStatus === 'active' ? 'selected' : '' ?>>Active</option>
@@ -52,18 +52,18 @@ $action = $isEdit ? site_url('admin/users/' . $userRecord['id']) : site_url('adm
                 </select>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">
-                    Password <?= $isEdit ? '<span class="text-muted fw-normal">(kosongkan jika tidak diubah)</span>' : '' ?>
+                <label class="form-label small fw-semibold text-ink">
+                    Password <?= $isEdit ? '<span class="text-ink-muted fw-normal">(kosongkan jika tidak diubah)</span>' : '' ?>
                 </label>
                 <input type="password" name="password" class="form-control" placeholder="Minimal 8 karakter" <?= $isEdit ? '' : 'required' ?>>
             </div>
         </div>
 
         <div class="mt-4 d-flex gap-2">
-            <button type="submit" class="btn btn-secondary-custom px-4">
-                <i class="bi bi-save me-1"></i> <?= $isEdit ? 'Simpan Perubahan' : 'Buat Akun' ?>
+            <button type="submit" class="btn btn-hanko px-4">
+                <i class="bi bi-save me-1"></i> <?= $isEdit ? 'Simpan perubahan' : 'Buat akun' ?>
             </button>
-            <a href="<?= site_url('admin/users') ?>" class="btn btn-outline-secondary">Batal</a>
+            <a href="<?= site_url('admin/users') ?>" class="btn btn-ink-outline">Batal</a>
         </div>
     </form>
 </div>

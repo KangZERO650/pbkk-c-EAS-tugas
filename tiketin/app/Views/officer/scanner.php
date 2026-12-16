@@ -2,19 +2,22 @@
 
 <?= $this->section('content') ?>
 <div class="row g-4">
-    <!-- Panel Pemindai QR -->
+    <!-- Panel Pemindai QR (Light Workspace) -->
     <div class="col-lg-6">
-        <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
-            <h5 class="fw-bold mb-1" style="color: #123B72;"><i class="bi bi-qr-code-scan me-2 text-primary"></i>Validasi Tiket Check-in</h5>
-            <p class="small text-muted mb-3">Pilih acara penugasan, lalu pindai QR Code dengan kamera atau masukkan kode tiket secara manual.</p>
+        <div class="surface-panel p-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h1 class="h5 fw-bold text-ink mb-0"><i class="bi bi-qr-code-scan me-2"></i>Validasi tiket check-in</h1>
+                <span class="badge-chip badge-chip-gate">Gerbang aktif</span>
+            </div>
+            <p class="small text-ink-muted mb-3">Pilih acara penugasan, lalu pindai QR Code dengan kamera atau masukkan kode tiket secara manual.</p>
 
             <?php if ($events === []): ?>
-                <div class="alert alert-warning small mb-0">
-                    Anda belum ditugaskan pada acara mana pun di <code>event_officers</code>. Hubungi Super Admin atau Event Organizer.
+                <div class="surface-panel-muted p-3 small text-ink-muted mb-0">
+                    Anda belum ditugaskan pada acara mana pun di <code class="text-ink">event_officers</code>. Hubungi Super Admin atau Event Organizer.
                 </div>
             <?php else: ?>
                 <div class="mb-3">
-                    <label for="scannerEventSelect" class="form-label small fw-semibold">Acara Aktif</label>
+                    <label for="scannerEventSelect" class="form-label small fw-semibold text-ink">Acara aktif</label>
                     <select id="scannerEventSelect" class="form-select">
                         <option value="">-- Otomatis sesuai tiket (semua acara penugasan) --</option>
                         <?php foreach ($events as $ev): ?>
@@ -25,27 +28,27 @@
 
                 <!-- Kamera QR Scanner -->
                 <div class="mb-3">
-                    <div id="qrReader" class="rounded overflow-hidden border bg-dark" style="min-height: 220px;"></div>
+                    <div id="qrReader" class="scanner-viewport"></div>
                     <div class="d-flex gap-2 mt-2">
-                        <button type="button" id="startCameraBtn" class="btn btn-outline-primary-custom btn-sm flex-grow-1">
-                            <i class="bi bi-camera-video me-1"></i> Nyalakan Kamera QR
+                        <button type="button" id="startCameraBtn" class="btn btn-ink btn-sm flex-grow-1">
+                            <i class="bi bi-camera-video me-1"></i> Nyalakan kamera QR
                         </button>
-                        <button type="button" id="stopCameraBtn" class="btn btn-outline-secondary btn-sm d-none">
-                            Hentikan Kamera
+                        <button type="button" id="stopCameraBtn" class="btn btn-ink-outline btn-sm d-none">
+                            Hentikan kamera
                         </button>
                     </div>
                 </div>
 
                 <!-- Fallback Input Manual -->
                 <form id="manualCheckInForm" class="mt-3 pt-3 border-top">
-                    <label for="manualQrInput" class="form-label small fw-semibold">Atau Masukkan Token QR / Kode Tiket Manual</label>
+                    <label for="manualQrInput" class="form-label small fw-semibold text-ink">Atau masukkan token QR / kode tiket manual</label>
                     <div class="input-group">
-                        <input type="text" id="manualQrInput" class="form-control" placeholder="TKT-2026... atau QR token" required>
-                        <button type="submit" class="btn btn-secondary-custom px-3">Validasi</button>
+                        <input type="text" id="manualQrInput" class="form-control tabular-nums" placeholder="TKT-2026... atau QR token" required>
+                        <button type="submit" class="btn btn-hanko px-3">Validasi</button>
                     </div>
                 </form>
 
-                <!-- Kotak Hasil Validasi -->
+                <!-- Kotak Hasil Validasi Kontras Tinggi -->
                 <div id="scanResultBox" class="mt-4 d-none"></div>
             <?php endif; ?>
         </div>
@@ -53,32 +56,32 @@
 
     <!-- Riwayat Check-in Terbaru -->
     <div class="col-lg-6">
-        <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: 16px;">
-            <h5 class="fw-bold mb-3" style="color: #123B72;">Riwayat Check-in Terbaru</h5>
+        <div class="surface-panel p-4 h-100">
+            <h2 class="h5 fw-bold text-ink mb-3">Riwayat check-in terbaru</h2>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>Waktu</th>
-                            <th>Tiket &amp; Peserta</th>
+                            <th>Tiket dan peserta</th>
                             <th>Acara</th>
                             <th>Status</th>
                         </tr>
                     </thead>
                     <tbody id="recentCheckInsBody">
                         <?php if ($recentCheckIns === []): ?>
-                            <tr id="emptyCheckInRow"><td colspan="4" class="text-center small text-muted py-4">Belum ada riwayat check-in.</td></tr>
+                            <tr id="emptyCheckInRow"><td colspan="4" class="text-center small text-ink-muted py-4">Belum ada riwayat check-in.</td></tr>
                         <?php else: ?>
                             <?php foreach ($recentCheckIns as $ci): ?>
                                 <tr>
-                                    <td class="small text-muted text-nowrap"><?= esc((string) $ci['checkin_time']) ?></td>
+                                    <td class="small text-ink-muted text-nowrap tabular-nums"><?= esc((string) $ci['checkin_time']) ?></td>
                                     <td class="small">
-                                        <div class="fw-semibold"><?= esc($ci['ticket_code']) ?></div>
-                                        <div class="text-muted" style="font-size: 0.76rem;"><?= esc($ci['attendee_name']) ?></div>
+                                        <div class="fw-semibold text-ink tabular-nums"><?= esc($ci['ticket_code']) ?></div>
+                                        <div class="text-ink-muted" style="font-size: 0.76rem;"><?= esc($ci['attendee_name']) ?></div>
                                     </td>
-                                    <td class="small"><?= esc($ci['event_name']) ?></td>
+                                    <td class="small text-ink"><?= esc($ci['event_name']) ?></td>
                                     <td>
-                                        <span class="badge <?= $ci['status'] === 'success' ? 'bg-success' : 'bg-danger' ?>">
+                                        <span class="badge-chip <?= $ci['status'] === 'success' ? 'badge-chip-gate' : 'badge-chip-hanko' ?>">
                                             <?= esc(ucfirst($ci['status'])) ?>
                                         </span>
                                     </td>
@@ -121,19 +124,20 @@
     const renderResult = (data) => {
         if (!resultBox) return;
         resultBox.classList.remove('d-none');
-        const cls = data.valid ? 'alert-success' : 'alert-danger';
-        const icon = data.valid ? 'bi-check-circle-fill' : 'bi-x-octagon-fill';
+        const boxCls   = data.valid ? 'scan-result-valid' : 'scan-result-invalid';
+        const titleCls = data.valid ? 'text-gate' : 'text-hanko';
+        const icon     = data.valid ? 'bi-check-circle-fill' : 'bi-x-octagon-fill';
         const ticketHtml = data.ticket
             ? `<div class="mt-2 pt-2 border-top small">
                  <div><strong>Peserta:</strong> ${escapeHtml(data.ticket.attendee_name || '-')}</div>
-                 <div><strong>Kode Tiket:</strong> ${escapeHtml(data.ticket.ticket_code || '-')} (${escapeHtml(data.ticket.ticket_name || '-')})</div>
+                 <div class="tabular-nums"><strong>Kode tiket:</strong> ${escapeHtml(data.ticket.ticket_code || '-')} (${escapeHtml(data.ticket.ticket_name || '-')})</div>
                  <div><strong>Acara:</strong> ${escapeHtml(data.event?.event_name || '-')}</div>
                </div>`
             : '';
 
         resultBox.innerHTML = `
-            <div class="alert ${cls} mb-0">
-                <div class="fw-bold"><i class="bi ${icon} me-1"></i> ${escapeHtml(data.message || 'Selesai')}</div>
+            <div class="${boxCls} p-3">
+                <div class="fw-bold ${titleCls}"><i class="bi ${icon} me-1"></i> ${escapeHtml(data.message || 'Selesai')}</div>
                 ${ticketHtml}
             </div>
         `;
@@ -143,10 +147,10 @@
             if (emptyRow) emptyRow.remove();
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td class="small text-muted text-nowrap">${escapeHtml(data.checkin_time || '-')}</td>
-                <td class="small"><div class="fw-semibold">${escapeHtml(data.ticket.ticket_code)}</div><div class="text-muted" style="font-size:0.76rem;">${escapeHtml(data.ticket.attendee_name)}</div></td>
-                <td class="small">${escapeHtml(data.event?.event_name || '-')}</td>
-                <td><span class="badge bg-success">Success</span></td>
+                <td class="small text-ink-muted text-nowrap tabular-nums">${escapeHtml(data.checkin_time || '-')}</td>
+                <td class="small"><div class="fw-semibold text-ink tabular-nums">${escapeHtml(data.ticket.ticket_code)}</div><div class="text-ink-muted" style="font-size:0.76rem;">${escapeHtml(data.ticket.attendee_name)}</div></td>
+                <td class="small text-ink">${escapeHtml(data.event?.event_name || '-')}</td>
+                <td><span class="badge-chip badge-chip-gate">Success</span></td>
             `;
             historyBody.prepend(tr);
         }

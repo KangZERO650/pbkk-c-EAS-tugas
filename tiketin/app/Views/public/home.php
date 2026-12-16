@@ -4,372 +4,259 @@
 
 <?php
 $formatRupiah = static fn (float $amount): string => 'Rp' . number_format($amount, 0, ',', '.');
+$monthsId     = [
+    1 => 'JAN', 2 => 'FEB', 3 => 'MAR', 4 => 'APR',
+    5 => 'MEI', 6 => 'JUN', 7 => 'JUL', 8 => 'AGU',
+    9 => 'SEP', 10 => 'OKT', 11 => 'NOV', 12 => 'DES',
+];
+
+$featuredEvent   = $popularEvents[0] ?? ($latestEvents[0] ?? null);
+$featuredSoldOut = $featuredEvent !== null
+    && ((int) ($featuredEvent['quota'] ?? 0) > 0 && (int) ($featuredEvent['available_qty'] ?? 0) <= 0);
+$featuredStamp   = 'Jadwal aktif';
+if ($featuredEvent !== null && ! empty($featuredEvent['event_date'])) {
+    $fTs = strtotime((string) $featuredEvent['event_date']);
+    if ($fTs !== false) {
+        $featuredStamp = date('d', $fTs) . ' ' . ($monthsId[(int) date('n', $fTs)] ?? strtoupper(date('M', $fTs)));
+    }
+}
+
+$sections = [
+    [
+        'id'       => 'populer',
+        'title'    => 'Event populer',
+        'subtitle' => 'Acara dengan pemesanan tercepat yang sedang dibuka.',
+        'ctaLabel' => 'Lihat semua acara',
+        'events'   => $popularEvents,
+        'empty'    => 'Belum ada acara yang dipublikasikan.',
+    ],
+    [
+        'id'       => 'terbaru',
+        'title'    => 'Jadwal terbaru',
+        'subtitle' => 'Acara yang baru saja membuka penjualan tiket di TIKETIN.',
+        'ctaLabel' => 'Buka katalog lengkap',
+        'events'   => $latestEvents,
+        'empty'    => 'Belum ada jadwal acara terbaru.',
+    ],
+];
 ?>
 
-<!-- HERO SECTION -->
+<!-- HERO SECTION: Asymmetric Box-Office Stub Hero -->
 <section id="beranda" class="hero-section tiketin-photo-banner">
-    <div class="container position-relative">
+    <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-lg-7">
-                <span class="hero-pill d-inline-flex align-items-center gap-2 mb-3">
-                    <i class="bi bi-qr-code-scan text-warning"></i>
-                    <span>Pemesanan Tiket Online &amp; E-Ticket QR Instan</span>
-                </span>
+            <div class="col-lg-7 hero-reveal">
                 <h1 class="hero-title mb-3">
-                    Temukan &amp; Pesan Tiket Acara Favorit Anda Lebih Cepat
+                    Pesan tiket acara lebih cepat dengan QR siap pindai.
                 </h1>
                 <p class="hero-subtitle mb-4">
-                    Dari seminar, konser, hingga festival komunitas—cari acara, pilih kategori tiket secara transparan, dan terima e-ticket ber-QR Code langsung tanpa antre fisik.
+                    Dari seminar teknologi, konser musik, hingga festival kreatif. Bandingkan kategori tiket dengan kuota real-time dan terima e-ticket PDF segera setelah pembayaran selesai.
                 </p>
 
-                <!-- Form Pencarian Acara diarahkan ke Katalog Publik GET /events (PRD 9.2) -->
-                <form method="get" action="<?= site_url('events') ?>" class="hero-search-card p-2 p-md-3 mb-4">
+                <form method="get" action="<?= site_url('events') ?>" class="hero-search-card p-2 mb-4">
                     <div class="row g-2 align-items-center">
                         <div class="col-md-5">
                             <div class="input-group">
-                                <span class="input-group-text bg-transparent border-0 text-muted">
+                                <span class="input-group-text bg-transparent border-0 text-ink-muted">
                                     <i class="bi bi-search"></i>
                                 </span>
-                                <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Cari nama acara atau lokasi...">
+                                <input type="text" name="q" class="form-control border-0 bg-transparent" placeholder="Cari nama acara atau lokasi...">
                             </div>
                         </div>
                         <div class="col-md-4 border-start-md">
-                            <select name="category" class="form-select border-0 shadow-none" aria-label="Pilih kategori acara">
-                                <option value="">Semua Kategori</option>
+                            <select name="category" class="form-select border-0 bg-transparent" aria-label="Pilih kategori acara">
+                                <option value="">Semua kategori</option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?= esc($cat['slug']) ?>"><?= esc($cat['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-3 d-grid">
-                            <button type="submit" class="btn btn-accent-custom fw-semibold py-2">
-                                <i class="bi bi-search me-1"></i> Cari Acara
+                            <button type="submit" class="btn btn-hanko py-2">
+                                Cari acara
                             </button>
                         </div>
                     </div>
                 </form>
 
-                <!-- Highlight Keunggulan -->
-                <div class="d-flex flex-wrap gap-3 gap-md-4 hero-highlights">
+                <div class="d-flex flex-wrap gap-4 hero-assurances">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-lightning-charge-fill text-warning"></i>
-                        <span>E-Ticket Terbit Cepat</span>
+                        <i class="bi bi-qr-code-scan"></i>
+                        <span>Validasi QR anti-duplikat</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-shield-check text-warning"></i>
-                        <span>Validasi QR Anti-Duplikat</span>
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        <span>E-Ticket PDF instan</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-check2-circle text-warning"></i>
-                        <span>Stok Kuota Transparan</span>
+                        <i class="bi bi-shield-check"></i>
+                        <span>Stok terkunci saat checkout</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Visual Preview E-Ticket Card di Sisi Kanan Hero -->
-            <div class="col-lg-5 d-none d-lg-block">
-                <div class="hero-ticket-preview">
-                    <div class="ticket-preview-top p-4">
+            <!-- Sobekan Tiket Fisik Unggulan di Sisi Kanan -->
+            <div class="col-lg-5 d-none d-lg-block hero-reveal-stub">
+                <div class="hero-stub-card <?= $featuredSoldOut ? 'is-sold-out' : '' ?>">
+                    <div class="hero-stub-head">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="badge bg-warning text-dark fw-semibold">E-TICKET VALID</span>
-                            <span class="small text-white-50">#TKT-QR-READY</span>
+                            <span class="hanko-stamp">Acara unggulan</span>
+                            <span class="small fw-semibold tabular-nums text-ink-muted">
+                                <?= esc($featuredStamp) ?>
+                            </span>
                         </div>
-                        <h5 class="text-white fw-bold mb-1">
-                            <?= esc($popularEvents[0]['event_name'] ?? 'TIKETIN Digital Event Pass') ?>
-                        </h5>
-                        <p class="small text-white-50 mb-3">
-                            <?= esc($popularEvents[0]['venue'] ?? 'Berbagai Venue Pilihan di Indonesia') ?>
-                        </p>
-                        <div class="row g-2 small text-white">
-                            <div class="col-6">
-                                <div class="text-white-50">Tanggal</div>
-                                <div class="fw-semibold"><?= esc($popularEvents[0]['event_date'] ?? 'Jadwal Real-time') ?></div>
+                        <h2 class="hero-stub-title mb-2">
+                            <?= esc($featuredEvent['event_name'] ?? 'TIKETIN Digital Event Pass') ?>
+                        </h2>
+                        <div class="hero-stub-meta d-flex flex-column gap-1 mb-3">
+                            <div>
+                                <i class="bi bi-geo-alt me-1"></i>
+                                <?= esc($featuredEvent['venue'] ?? 'Berbagai venue pilihan di Indonesia') ?>
                             </div>
-                            <div class="col-6">
-                                <div class="text-white-50">Mulai Dari</div>
-                                <div class="fw-semibold"><?= esc($formatRupiah((float) ($popularEvents[0]['min_price'] ?? 0))) ?></div>
+                            <div class="tabular-nums">
+                                <i class="bi bi-clock me-1"></i>
+                                <?php if ($featuredEvent !== null): ?>
+                                    <?= esc(substr((string) $featuredEvent['start_time'], 0, 5)) ?> - <?= esc(substr((string) $featuredEvent['end_time'], 0, 5)) ?> WIB
+                                <?php else: ?>
+                                    Jadwal real-time
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <div>
+                                <div class="price-label">Mulai dari</div>
+                                <div class="price-value tabular-nums <?= $featuredSoldOut ? 'text-ink-muted' : '' ?>">
+                                    <?= esc($formatRupiah((float) ($featuredEvent['min_price'] ?? 0))) ?>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="price-label">Sisa kuota</div>
+                                <div class="small fw-bold tabular-nums <?= $featuredSoldOut ? 'text-ink-muted' : 'text-ink' ?>">
+                                    <?= esc((string) ($featuredEvent['available_qty'] ?? 0)) ?> tiket
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="ticket-perforation"></div>
-                    <div class="ticket-preview-bottom p-4 d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="small text-muted">Status Check-in</div>
-                            <div class="fw-bold text-success d-flex align-items-center gap-1">
-                                <i class="bi bi-patch-check-fill"></i> Siap Dipindai
+
+                    <?php if ($featuredSoldOut): ?>
+                        <?= view('partials/sold_tear_out', ['variant' => 'hero']) ?>
+                    <?php else: ?>
+                        <div class="stub-seam" aria-hidden="true"></div>
+                        <div class="hero-stub-foot d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="qr-gate-badge mb-1">
+                                    <i class="bi bi-patch-check-fill"></i> Siap dipindai
+                                </div>
+                                <div class="small text-ink-muted">1 tiket berlaku 1 peserta</div>
                             </div>
-                            <div class="small text-muted mt-1">1 Tiket = 1 Peserta</div>
+                            <a href="<?= site_url($featuredEvent !== null ? 'events/' . $featuredEvent['slug'] : 'events') ?>" class="btn btn-hanko btn-sm px-3 py-2">
+                                Beli tiket
+                            </a>
                         </div>
-                        <div class="qr-mock-box d-flex align-items-center justify-content-center" aria-hidden="true">
-                            <i class="bi bi-qr-code"></i>
-                        </div>
-                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- KATEGORI ACARA (PRD 1.3 & 9.2) -->
-<section id="kategori" class="py-5">
+<!-- BOX-OFFICE CATEGORY INDEX STRIP -->
+<section id="kategori" class="category-strip-section category-index-strip py-3">
     <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
-            <div>
-                <span class="section-eyebrow">Eksplorasi Jenis Tiket</span>
-                <h2 class="section-title mb-1">Kategori Acara</h2>
-                <p class="section-subtitle mb-0">Pilih kategori sesuai minat Anda untuk melihat acara yang tersedia.</p>
-            </div>
-            <a href="<?= site_url('events') ?>" class="btn btn-sm btn-outline-primary-custom align-self-start align-self-md-end">
-                Semua Acara (<?= esc((string) $totalPublished) ?>)
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-bold me-2 text-ink-muted">Kategori</span>
+            <a href="<?= site_url('events') ?>" class="category-chip active">
+                <span>Semua acara</span>
+                <span class="category-chip-count tabular-nums"><?= esc((string) $totalPublished) ?></span>
             </a>
+            <?php foreach ($categories as $cat): ?>
+                <a href="<?= site_url('events?category=' . urlencode($cat['slug'])) ?>" class="category-chip">
+                    <i class="bi <?= esc($cat['icon']) ?>"></i>
+                    <span><?= esc($cat['name']) ?></span>
+                    <span class="category-chip-count tabular-nums"><?= esc((string) $cat['count']) ?></span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- EVENT POPULER & JADWAL TERBARU (Uniform Ticket-Stub Cards) -->
+<?php foreach ($sections as $idx => $sec): ?>
+    <section id="<?= esc($sec['id']) ?>" class="<?= $idx === 0 ? 'pt-5 pb-4' : 'pt-4 pb-5' ?>">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+                <div>
+                    <h2 class="section-title mb-1"><?= esc($sec['title']) ?></h2>
+                    <p class="section-lead mb-0"><?= esc($sec['subtitle']) ?></p>
+                </div>
+                <a href="<?= site_url('events') ?>" class="link-action align-self-start align-self-md-end">
+                    <?= esc($sec['ctaLabel']) ?>
+                </a>
+            </div>
+
+            <?php if ($sec['events'] === []): ?>
+                <div class="empty-state-box text-center py-5 px-3">
+                    <i class="bi bi-calendar-event fs-2 d-block mb-2 text-ink-muted"></i>
+                    <p class="small text-ink-muted mb-3"><?= esc($sec['empty']) ?></p>
+                    <a href="<?= site_url('login') ?>" class="btn btn-ink-outline btn-sm px-3">Masuk sebagai pengelola</a>
+                </div>
+            <?php else: ?>
+                <div class="row g-4">
+                    <?php foreach ($sec['events'] as $event): ?>
+                        <div class="col-md-6 col-lg-3">
+                            <?= view('partials/event_stub_card', ['event' => $event, 'headingTag' => 'h3']) ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+<?php endforeach; ?>
+
+<!-- ALUR PEMESANAN (Horizontal Architectural Rail) -->
+<section id="cara-pesan" class="step-rail-section step-rail py-5">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="section-title mb-1">Cara pemesanan tiket</h2>
+            <p class="section-lead mb-0">Empat tahap dari memilih kategori hingga pemindaian QR Code di pintu masuk.</p>
         </div>
 
-        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5">
-            <?php foreach ($categories as $cat): ?>
-                <div class="col">
-                    <a href="<?= site_url('events?category=' . urlencode($cat['slug'])) ?>" class="category-card d-block w-100 text-start text-decoration-none h-100">
-                        <div class="category-icon mb-3">
-                            <i class="bi <?= esc($cat['icon']) ?>"></i>
-                        </div>
-                        <h6 class="category-name mb-1"><?= esc($cat['name']) ?></h6>
-                        <p class="category-meta mb-0"><?= esc((string) $cat['count']) ?> acara tersedia</p>
-                    </a>
+        <div class="row g-4 step-rail-row">
+            <?php
+            $steps = [
+                ['num' => '1', 'title' => 'Pilih acara dan tiket', 'desc' => 'Cari jadwal yang cocok lalu tentukan kategori tiket serta jumlah kursi.'],
+                ['num' => '2', 'title' => 'Kunci kuota dan bayar', 'desc' => 'Stok otomatis direservasi selama batas waktu pembayaran lewat QRIS atau virtual account.'],
+                ['num' => '3', 'title' => 'Unduh e-ticket PDF', 'desc' => 'Setelah lunas, tiap tiket menerbitkan dokumen PDF dengan token QR unik.'],
+                ['num' => '4', 'title' => 'Pindai saat check-in', 'desc' => 'Petugas memvalidasi QR Code secara atomik untuk mencegah pemakaian ganda.'],
+            ];
+            ?>
+            <?php foreach ($steps as $st): ?>
+                <div class="col-md-6 col-lg-3 step-rail-item">
+                    <div class="step-rail-head d-flex align-items-center mb-3">
+                        <span class="step-badge tabular-nums"><?= esc($st['num']) ?></span>
+                    </div>
+                    <h3 class="h6 fw-bold mb-1 text-ink"><?= esc($st['title']) ?></h3>
+                    <p class="small text-ink-muted mb-0" style="max-width: 34ch; line-height: 1.6;"><?= esc($st['desc']) ?></p>
                 </div>
             <?php endforeach; ?>
         </div>
     </div>
 </section>
 
-<!-- EVENT POPULER (PRD 9.2) -->
-<section id="populer" class="py-4">
-    <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
-            <div>
-                <span class="section-eyebrow">Paling Diminati</span>
-                <h2 class="section-title mb-1">Event Populer</h2>
-                <p class="section-subtitle mb-0">Acara pilihan yang sedang dibuka—amankan kuota sebelum habis.</p>
-            </div>
-            <a href="<?= site_url('events') ?>" class="text-decoration-none fw-semibold link-secondary-custom">
-                Lihat Semua Acara <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
-
-        <?php if ($popularEvents === []): ?>
-            <div class="empty-filter-state text-center py-5">
-                <i class="bi bi-calendar-event fs-2 text-muted d-block mb-2"></i>
-                <p class="text-muted mb-2">Belum ada acara yang dipublikasikan.</p>
-                <a href="<?= site_url('login') ?>" class="btn btn-outline-primary-custom btn-sm">Masuk sebagai Admin / Organizer</a>
-            </div>
-        <?php else: ?>
-            <div class="row g-4">
-                <?php foreach ($popularEvents as $event): ?>
-                    <?php
-                    $soldPercent = $event['quota'] > 0 ? (int) round(($event['sold_qty'] / $event['quota']) * 100) : 0;
-                    ?>
-                    <div class="col-md-6 col-lg-3">
-                        <article class="card event-card h-100 border-0">
-                            <?php if (! empty($event['poster'])): ?>
-                                <div class="event-poster event-poster-has-img">
-                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="event-poster-img">
-                                    <span class="badge event-cat-badge position-absolute top-0 start-0 m-2"><?= esc($event['category_name']) ?></span>
-                                    <span class="event-date-pill position-absolute bottom-0 start-0 m-2">
-                                        <i class="bi bi-calendar-event me-1"></i> <?= esc($event['event_date']) ?>
-                                    </span>
-                                </div>
-                            <?php else: ?>
-                                <div class="event-poster" style="background: <?= esc($event['gradient']) ?>;">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <span class="badge event-cat-badge"><?= esc($event['category_name']) ?></span>
-                                        <span class="badge event-accent-badge">Populer</span>
-                                    </div>
-                                    <div class="event-poster-icon" aria-hidden="true">
-                                        <i class="bi <?= esc($event['icon']) ?>"></i>
-                                    </div>
-                                    <div class="event-date-pill">
-                                        <i class="bi bi-calendar-event me-1"></i> <?= esc($event['event_date']) ?>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
-
-                            <div class="card-body d-flex flex-column p-3">
-                                <h5 class="event-title mb-2"><?= esc($event['event_name']) ?></h5>
-
-                                <div class="event-meta small text-muted mb-2">
-                                    <div class="mb-1 text-truncate">
-                                        <i class="bi bi-clock me-1 text-primary"></i>
-                                        <?= esc(substr((string) $event['start_time'], 0, 5)) ?> – <?= esc(substr((string) $event['end_time'], 0, 5)) ?> WIB
-                                    </div>
-                                    <div class="text-truncate">
-                                        <i class="bi bi-geo-alt me-1 text-primary"></i>
-                                        <?= esc($event['venue']) ?>
-                                    </div>
-                                </div>
-
-                                <div class="mt-auto pt-2">
-                                    <div class="d-flex justify-content-between small mb-1">
-                                        <span class="text-muted">Sisa kuota</span>
-                                        <span class="fw-semibold <?= $event['available_qty'] <= 20 ? 'text-danger' : 'text-dark' ?>">
-                                            <?= esc((string) $event['available_qty']) ?> tiket
-                                        </span>
-                                    </div>
-                                    <div class="progress mb-3" style="height: 5px;">
-                                        <div class="progress-bar <?= $soldPercent >= 85 ? 'bg-warning' : 'bg-primary' ?>" role="progressbar" style="width: <?= $soldPercent ?>%;"></div>
-                                    </div>
-
-                                    <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
-                                        <div>
-                                            <div class="price-label">Mulai dari</div>
-                                            <div class="price-value"><?= esc($formatRupiah((float) $event['min_price'])) ?></div>
-                                        </div>
-                                        <a href="<?= site_url('events/' . $event['slug']) ?>" class="btn btn-secondary-custom btn-sm px-3">
-                                            Detail &amp; Pesan
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-    </div>
-</section>
-
-<!-- EVENT TERBARU (PRD 9.2) -->
-<section id="terbaru" class="py-5">
-    <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
-            <div>
-                <span class="section-eyebrow">Baru Dipublikasikan</span>
-                <h2 class="section-title mb-1">Event Terbaru</h2>
-                <p class="section-subtitle mb-0">Jadwal acara terbaru yang baru saja dibuka penjualannya di TIKETIN.</p>
-            </div>
-            <a href="<?= site_url('events') ?>" class="small text-decoration-none link-secondary-custom fw-semibold">
-                Jelajahi Katalog Lengkap <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
-
-        <?php if ($latestEvents === []): ?>
-            <div class="empty-filter-state text-center py-4">
-                <p class="text-muted small mb-0">Belum ada jadwal acara terbaru.</p>
-            </div>
-        <?php else: ?>
-            <div class="row g-4">
-                <?php foreach ($latestEvents as $event): ?>
-                    <div class="col-md-6 col-lg-3">
-                        <article class="card event-card h-100 border-0">
-                            <?php if (! empty($event['poster'])): ?>
-                                <div class="event-poster event-poster-has-img">
-                                    <img src="<?= base_url('uploads/posters/' . rawurlencode((string) $event['poster'])) ?>" alt="<?= esc($event['event_name']) ?>" class="event-poster-img">
-                                    <span class="badge event-cat-badge position-absolute top-0 start-0 m-2"><?= esc($event['category_name']) ?></span>
-                                    <span class="event-date-pill position-absolute bottom-0 start-0 m-2">
-                                        <i class="bi bi-calendar-event me-1"></i> <?= esc($event['event_date']) ?>
-                                    </span>
-                                </div>
-                            <?php else: ?>
-                                <div class="event-poster" style="background: <?= esc($event['gradient']) ?>;">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <span class="badge event-cat-badge"><?= esc($event['category_name']) ?></span>
-                                        <span class="badge bg-white text-primary fw-semibold">Terbaru</span>
-                                    </div>
-                                    <div class="event-poster-icon" aria-hidden="true">
-                                        <i class="bi <?= esc($event['icon']) ?>"></i>
-                                    </div>
-                                    <div class="event-date-pill">
-                                        <i class="bi bi-calendar-event me-1"></i> <?= esc($event['event_date']) ?>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
-
-                            <div class="card-body d-flex flex-column p-3">
-                                <h5 class="event-title mb-2"><?= esc($event['event_name']) ?></h5>
-
-                                <div class="event-meta small text-muted mb-3">
-                                    <div class="mb-1 text-truncate">
-                                        <i class="bi bi-clock me-1 text-primary"></i>
-                                        <?= esc(substr((string) $event['start_time'], 0, 5)) ?> – <?= esc(substr((string) $event['end_time'], 0, 5)) ?> WIB
-                                    </div>
-                                    <div class="text-truncate">
-                                        <i class="bi bi-geo-alt me-1 text-primary"></i>
-                                        <?= esc($event['venue']) ?>
-                                    </div>
-                                </div>
-
-                                <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between gap-2">
-                                    <div>
-                                        <div class="price-label">Mulai dari</div>
-                                        <div class="price-value"><?= esc($formatRupiah((float) $event['min_price'])) ?></div>
-                                    </div>
-                                    <a href="<?= site_url('events/' . $event['slug']) ?>" class="btn btn-outline-primary-custom btn-sm px-3">
-                                        Pesan Tiket
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-    </div>
-</section>
-
-<!-- CARA PESAN / ALUR END-TO-END (PRD 5.1) -->
-<section id="cara-pesan" class="py-5 bg-white border-top border-bottom">
-    <div class="container">
-        <div class="text-center max-w-640 mx-auto mb-5">
-            <span class="section-eyebrow">Mudah &amp; Transparan</span>
-            <h2 class="section-title mb-2">Cara Pemesanan Tiket di TIKETIN</h2>
-            <p class="section-subtitle mb-0">Empat langkah praktis dari memilih acara hingga check-in di lokasi tanpa tiket fisik.</p>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-3">
-                <div class="step-card h-100 p-4">
-                    <div class="step-number mb-3">01</div>
-                    <h6 class="fw-bold mb-2">Pilih Acara &amp; Tiket</h6>
-                    <p class="small text-muted mb-0">Cari acara favorit, cek kuota real-time, lalu pilih kategori tiket (Early Bird, Regular, atau VIP).</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="step-card h-100 p-4">
-                    <div class="step-number mb-3">02</div>
-                    <h6 class="fw-bold mb-2">Booking &amp; Pembayaran</h6>
-                    <p class="small text-muted mb-0">Stok otomatis direservasi selama batas waktu bayar dengan pilihan Virtual Account, QRIS, maupun e-wallet.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="step-card h-100 p-4">
-                    <div class="step-number mb-3">03</div>
-                    <h6 class="fw-bold mb-2">Terima E-Ticket QR</h6>
-                    <p class="small text-muted mb-0">Begitu pembayaran terverifikasi, e-ticket PDF lengkap dengan token QR Code unik langsung tersedia.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="step-card h-100 p-4">
-                    <div class="step-number mb-3">04</div>
-                    <h6 class="fw-bold mb-2">Scan &amp; Check-in</h6>
-                    <p class="small text-muted mb-0">Tunjukkan QR Code ke petugas di pintu masuk untuk validasi instan dan pencegahan tiket ganda.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA PENYELENGGARA ACARA (EVENT ORGANIZER) -->
+<!-- CTA PENYELENGGARA (Graphite Solid Architectural Block) -->
 <section class="py-5">
     <div class="container">
-        <div class="organizer-cta p-4 p-lg-5">
+        <div class="organizer-cta-block p-4 p-lg-5">
             <div class="row align-items-center g-4">
                 <div class="col-lg-8">
-                    <span class="badge bg-warning text-dark fw-semibold mb-2">Untuk Penyelenggara Acara</span>
-                    <h3 class="text-white fw-bold mb-2">Kelola Acara, Kuota Tiket, &amp; Check-in dalam Satu Dashboard</h3>
-                    <p class="text-white-50 mb-0">
-                        Pantau penjualan per kategori, verifikasi pembayaran, validasi QR Code di lokasi, dan unduh laporan kehadiran dalam format PDF atau Excel.
+                    <h2 class="h3 fw-bold text-white mb-2">Kelola penjualan tiket dan validasi gerbang dalam satu portal.</h2>
+                    <p class="small mb-0" style="color: rgba(255,255,255,0.75); max-width: 56ch; line-height: 1.65;">
+                        Pantau kuota per kategori, verifikasi transaksi, validasi QR Code petugas di lokasi, dan ekspor laporan kehadiran ke PDF atau Excel.
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a href="<?= site_url(in_array((string) session()->get('role_slug'), ['admin', 'organizer'], true) ? 'admin/events/new' : 'login') ?>" class="btn btn-accent-custom btn-lg fw-semibold px-4">
-                        <i class="bi bi-calendar-plus me-2"></i> Buat Acara Sekarang
+                    <a href="<?= site_url(in_array((string) session()->get('role_slug'), ['admin', 'organizer'], true) ? 'admin/events/new' : 'login') ?>" class="btn btn-hanko px-4 py-2">
+                        Mulai kelola acara
                     </a>
                 </div>
             </div>

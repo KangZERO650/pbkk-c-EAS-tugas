@@ -10,11 +10,11 @@ use App\Services\TicketService;
 class HomeController extends BaseController
 {
     private const CATEGORY_VISUALS = [
-        'seminar-workshop'    => ['icon' => 'bi-easel2', 'gradient' => 'linear-gradient(135deg, #123B72 0%, #2563EB 100%)'],
-        'konser-pertunjukan'  => ['icon' => 'bi-music-note-beamed', 'gradient' => 'linear-gradient(135deg, #1E293B 0%, #123B72 55%, #2563EB 100%)'],
-        'kegiatan-pendidikan' => ['icon' => 'bi-mortarboard', 'gradient' => 'linear-gradient(135deg, #123B72 0%, #0EA5E9 100%)'],
-        'festival-pameran'    => ['icon' => 'bi-stars', 'gradient' => 'linear-gradient(135deg, #0F3460 0%, #1D4ED8 65%, #D97706 100%)'],
-        'kegiatan-komunitas'  => ['icon' => 'bi-people', 'gradient' => 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)'],
+        'seminar-workshop'    => ['icon' => 'bi-easel2', 'gradient' => '#232730'],
+        'konser-pertunjukan'  => ['icon' => 'bi-music-note-beamed', 'gradient' => '#2C2224'],
+        'kegiatan-pendidikan' => ['icon' => 'bi-mortarboard', 'gradient' => '#1F2928'],
+        'festival-pameran'    => ['icon' => 'bi-stars', 'gradient' => '#1C1F24'],
+        'kegiatan-komunitas'  => ['icon' => 'bi-people', 'gradient' => '#27292E'],
     ];
 
     /**
@@ -58,7 +58,7 @@ class HomeController extends BaseController
             $summary = $ticketService->summarizeEventTickets($tickets);
             $visual  = self::CATEGORY_VISUALS[$ev['category_slug']] ?? [
                 'icon'     => 'bi-calendar-event',
-                'gradient' => 'linear-gradient(135deg, #123B72 0%, #2563EB 100%)',
+                'gradient' => '#232730',
             ];
 
             $ev['min_price']     = $summary['min_price'];
@@ -75,7 +75,7 @@ class HomeController extends BaseController
         foreach ($rawCategories as $cat) {
             $visual = self::CATEGORY_VISUALS[$cat['slug']] ?? [
                 'icon'     => 'bi-tag',
-                'gradient' => 'linear-gradient(135deg, #123B72 0%, #2563EB 100%)',
+                'gradient' => '#232730',
             ];
             $categories[] = [
                 'id'          => (int) $cat['id'],

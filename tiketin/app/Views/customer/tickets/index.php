@@ -5,72 +5,79 @@
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
             <div>
-                <span class="section-eyebrow">My Tickets</span>
-                <h2 class="section-title mb-0">E-Ticket &amp; QR Code Saya</h2>
+                <h1 class="section-title mb-1">E-Ticket dan QR Code saya</h1>
+                <p class="section-lead mb-0">Tunjukkan kode QR ke petugas gerbang check-in atau unduh versi PDF resmi.</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="<?= site_url('customer/bookings') ?>" class="btn btn-outline-primary-custom btn-sm px-3">Riwayat Booking</a>
-                <a href="<?= site_url('customer/dashboard') ?>" class="btn btn-secondary-custom btn-sm px-3">Dashboard</a>
+                <a href="<?= site_url('customer/bookings') ?>" class="btn btn-ink-outline btn-sm px-3">Riwayat booking</a>
+                <a href="<?= site_url('customer/dashboard') ?>" class="btn btn-ink btn-sm px-3">Dashboard</a>
             </div>
         </div>
 
         <?php if ($tickets === []): ?>
-            <div class="card border-0 shadow-sm p-5 text-center" style="border-radius: 16px;">
-                <i class="bi bi-qr-code fs-1 text-muted d-block mb-2"></i>
-                <h5 class="fw-bold mb-1" style="color: #123B72;">Belum Ada E-Ticket Aktif</h5>
-                <p class="small text-muted mb-3">E-Ticket akan otomatis diterbitkan segera setelah pembayaran Anda terverifikasi.</p>
-                <a href="<?= site_url('events') ?>" class="btn btn-secondary-custom btn-sm px-4">Jelajahi Acara</a>
+            <div class="empty-state-box p-5 text-center">
+                <i class="bi bi-qr-code fs-1 text-ink-muted d-block mb-2"></i>
+                <h2 class="h5 fw-bold text-ink mb-1">Belum ada e-ticket aktif</h2>
+                <p class="small text-ink-muted mb-3">E-Ticket akan otomatis diterbitkan segera setelah pembayaran Anda terverifikasi.</p>
+                <a href="<?= site_url('events') ?>" class="btn btn-hanko btn-sm px-4">Jelajahi acara</a>
             </div>
         <?php else: ?>
             <div class="row g-4">
                 <?php foreach ($tickets as $t): ?>
                     <?php
-                    $statusBadge = match ($t['status']) {
-                        'Valid'     => 'bg-success',
-                        'Used'      => 'bg-secondary',
-                        'Cancelled' => 'bg-danger',
-                        default     => 'bg-info',
+                    $statusChip = match ($t['status']) {
+                        'Valid'     => 'badge-chip-gate',
+                        'Cancelled' => 'badge-chip-hanko',
+                        default     => '',
                     };
                     ?>
                     <div class="col-lg-6">
-                        <div class="card border-0 shadow-sm overflow-hidden h-100" style="border-radius: 18px;">
-                            <div class="p-3 px-4 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #123B72 0%, #2563EB 100%);">
+                        <article class="eticket-stub-card">
+                            <div class="eticket-stub-head d-flex justify-content-between align-items-center gap-2" style="border-bottom: 3px solid var(--hanko);">
                                 <div>
-                                    <div class="small text-white-50">Kode Tiket</div>
-                                    <div class="fw-bold"><?= esc($t['ticket_code']) ?></div>
+                                    <div style="font-size: 0.72rem; color: rgba(255,255,255,0.68);">Kode tiket</div>
+                                    <div class="fw-bold tabular-nums"><?= esc($t['ticket_code']) ?></div>
                                 </div>
-                                <span class="badge <?= $statusBadge ?> px-3 py-2"><?= esc($t['status']) ?></span>
+                                <span class="badge-chip <?= $statusChip ?>"><?= esc($t['status']) ?></span>
                             </div>
 
-                            <div class="card-body p-4">
+                            <div class="p-4 flex-grow-1">
                                 <div class="row g-3 align-items-center">
                                     <div class="col-sm-8">
-                                        <span class="badge bg-primary-subtle text-primary mb-2"><?= esc($t['ticket_name']) ?></span>
-                                        <h5 class="fw-bold mb-1" style="color: #123B72;"><?= esc($t['event_name']) ?></h5>
-                                        <div class="small text-muted mb-2">
-                                            <div><i class="bi bi-calendar-event text-primary me-1"></i> <?= esc($t['event_date']) ?> • <?= esc(substr((string) $t['start_time'], 0, 5)) ?> WIB</div>
-                                            <div><i class="bi bi-geo-alt text-primary me-1"></i> <?= esc($t['venue']) ?></div>
+                                        <span class="badge-chip mb-2"><?= esc($t['ticket_name']) ?></span>
+                                        <h2 class="h5 fw-bold text-ink mb-2"><?= esc($t['event_name']) ?></h2>
+                                        <div class="small text-ink-muted mb-3 d-flex flex-column gap-1">
+                                            <div class="tabular-nums">
+                                                <i class="bi bi-calendar-event text-ink me-1"></i> <?= esc($t['event_date']) ?>, <?= esc(substr((string) $t['start_time'], 0, 5)) ?> WIB
+                                            </div>
+                                            <div>
+                                                <i class="bi bi-geo-alt text-ink me-1"></i> <?= esc($t['venue']) ?>
+                                            </div>
                                         </div>
-                                        <div class="small border-top pt-2 mt-2">
-                                            <div><strong>Peserta:</strong> <?= esc($t['attendee_name']) ?></div>
-                                            <div class="text-muted">Booking: <code><?= esc($t['booking_code']) ?></code></div>
+                                        <div class="small border-top pt-2">
+                                            <div class="text-ink"><strong>Peserta:</strong> <?= esc($t['attendee_name']) ?></div>
+                                            <div class="text-ink-muted tabular-nums">Booking: <code class="text-ink"><?= esc($t['booking_code']) ?></code></div>
                                         </div>
                                     </div>
 
                                     <div class="col-sm-4 text-center">
-                                        <img src="<?= esc($t['qr_data_uri']) ?>" alt="QR <?= esc($t['ticket_code']) ?>" class="img-fluid rounded border p-1 bg-white mb-2" style="max-width: 140px;">
-                                        <div class="text-muted" style="font-size: 0.7rem;">Tunjukkan ke petugas saat check-in</div>
+                                        <div class="eticket-stub-qr mb-2">
+                                            <img src="<?= esc($t['qr_data_uri']) ?>" alt="QR <?= esc($t['ticket_code']) ?>" class="img-fluid" style="max-width: 126px;">
+                                        </div>
+                                        <div class="text-ink-muted" style="font-size: 0.72rem;">Pindai di gerbang masuk</div>
                                     </div>
                                 </div>
-
-                                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
-                                    <span class="small text-muted">Diterbitkan: <?= esc((string) $t['issued_at']) ?></span>
-                                    <a href="<?= site_url('customer/tickets/' . $t['ticket_code'] . '/pdf') ?>" class="btn btn-secondary-custom btn-sm px-3">
-                                        <i class="bi bi-file-earmark-pdf me-1"></i> Unduh PDF
-                                    </a>
-                                </div>
                             </div>
-                        </div>
+
+                            <div class="stub-seam" aria-hidden="true"></div>
+
+                            <div class="px-4 py-3 d-flex justify-content-between align-items-center gap-2" style="background: #FAFAFA;">
+                                <span class="small text-ink-muted tabular-nums">Terbit: <?= esc((string) $t['issued_at']) ?></span>
+                                <a href="<?= site_url('customer/tickets/' . $t['ticket_code'] . '/pdf') ?>" class="btn btn-hanko btn-sm px-3">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> Unduh PDF
+                                </a>
+                            </div>
+                        </article>
                     </div>
                 <?php endforeach; ?>
             </div>
