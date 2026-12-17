@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\RoleModel;
 use App\Models\UserModel;
+use App\Validation\PhoneRules;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 
@@ -69,7 +70,7 @@ class UserController extends BaseController
             'role_id'  => 'required|is_natural_no_zero|is_not_unique[roles.id]',
             'name'     => 'required|min_length[2]|max_length[120]',
             'email'    => 'required|valid_email|max_length[150]|is_unique[users.email]',
-            'phone'    => 'permit_empty|max_length[30]',
+            'phone'    => 'permit_empty|max_length[30]|valid_phone',
             'status'   => 'required|in_list[active,inactive]',
             'password' => 'required|min_length[8]|max_length[100]',
         ];
@@ -84,7 +85,7 @@ class UserController extends BaseController
             'role_id'  => (int) $this->request->getPost('role_id'),
             'name'     => trim((string) $this->request->getPost('name')),
             'email'    => $email,
-            'phone'    => trim((string) $this->request->getPost('phone')) ?: null,
+            'phone'    => PhoneRules::normalize((string) $this->request->getPost('phone')),
             'status'   => (string) $this->request->getPost('status'),
             'password' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
         ], true);
@@ -131,7 +132,7 @@ class UserController extends BaseController
             'role_id'  => 'required|is_natural_no_zero|is_not_unique[roles.id]',
             'name'     => 'required|min_length[2]|max_length[120]',
             'email'    => "required|valid_email|max_length[150]|is_unique[users.email,id,{$id}]",
-            'phone'    => 'permit_empty|max_length[30]',
+            'phone'    => 'permit_empty|max_length[30]|valid_phone',
             'status'   => 'required|in_list[active,inactive]',
             'password' => 'permit_empty|min_length[8]|max_length[100]',
         ];
@@ -150,7 +151,7 @@ class UserController extends BaseController
             'role_id' => (int) $this->request->getPost('role_id'),
             'name'    => trim((string) $this->request->getPost('name')),
             'email'   => strtolower(trim((string) $this->request->getPost('email'))),
-            'phone'   => trim((string) $this->request->getPost('phone')) ?: null,
+            'phone'   => PhoneRules::normalize((string) $this->request->getPost('phone')),
             'status'  => $newStatus,
         ];
 
@@ -241,7 +242,7 @@ class UserController extends BaseController
         $rules = [
             'name'         => 'required|min_length[2]|max_length[120]',
             'email'        => "required|valid_email|max_length[150]|is_unique[users.email,id,{$userId}]",
-            'phone'        => 'permit_empty|max_length[30]',
+            'phone'        => 'permit_empty|max_length[30]|valid_phone',
             'new_password' => 'permit_empty|min_length[8]|max_length[100]',
         ];
 
@@ -252,7 +253,7 @@ class UserController extends BaseController
         $payload = [
             'name'  => trim((string) $this->request->getPost('name')),
             'email' => strtolower(trim((string) $this->request->getPost('email'))),
-            'phone' => trim((string) $this->request->getPost('phone')) ?: null,
+            'phone' => PhoneRules::normalize((string) $this->request->getPost('phone')),
         ];
 
         $newPassword = (string) $this->request->getPost('new_password');

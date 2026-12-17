@@ -213,4 +213,142 @@ final class AuthAndRbacTest extends CIUnitTestCase
         $this->assertTrue(password_verify('NewAdminPass789!', $updatedAdmin['password']));
         $this->assertNull($updatedAdmin['reset_token_hash']);
     }
+
+    public function testPhoneValidationAcrossRegisterProfileAndAdminEndpoints(): void
+    {
+        $userModel = new UserModel();
+        $roleModel = new RoleModel();
+        $admin     = $userModel->findWithRoleByEmail('admin@tiketin.local');
+        $orgRole   = $roleModel->findByName('Event Organizer');
+
+        // 1. POST /auth/register menolak nomor telepon tidak valid
+        $badReg = $this->postWithCsrf('auth/register', [
+            'name'             => 'Dina Invalid',
+            'email'            => 'dina.invalid@tiketin.local',
+            'phone'            => '02112345678',
+            'password'         => 'Password123!',
+            'password_confirm' => 'Password123!',
+        ]);
+        $badReg->assertRedirect();
+        $this->assertArrayHasKey('phone', (array) session()->getFlashdata('errors'));
+        $this->assertNull($userModel->findWithRoleByEmail('dina.invalid@tiketin.local'));
+
+        // 2. POST /auth/register menerima format internasional valid (+62 81234567890)
+        $goodReg = $this->postWithCsrf('auth/register', [
+            'name'             => 'Dina Valid',
+            'email'            => 'dina.valid@tiketin.local',
+            'phone'            => '+62 81234567890',
+            'password'         => 'Password123!',
+            'password_confirm' => 'Password123!',
+        ]);
+        $goodReg->assertRedirectTo(site_url('login'));
+
+        $dina = $userModel->findWithRoleByEmail('dina.valid@tiketin.local');
+        $this->assertNotNull($dina);
+        $this->assertSame('+62 81234567890', $dina['phone']);
+
+        $customerSession = [
+            'isLoggedIn' => true,
+            'user_id'    => (int) $dina['id'],
+            'user_name'  => $dina['name'],
+            'user_email' => $dina['email'],
+            'role_id'    => (int) $dina['role_id'],
+            'role_name'  => 'Customer',
+            'role_slug'  => 'customer',
+        ];
+
+        // 3. POST /customer/profile menolak format salah & menerima format 08yyyy valid
+        $badProf = $this->postWithCsrf('customer/profile', [
+            'name'  => 'Dina Valid',
+            'email' => 'dina.valid@tiketin.local',
+            'phone' => '628123456789',
+        ], $customerSession);
+        $badProf->assertRedirect();
+        $this->assertArrayHasKey('phone', (array) session()->getFlashdata('errors'));
+        $this->assertSame('+62 81234567890', $userModel->find((int) $dina['id'])['phone']);
+
+        $goodProf = $this->postWithCsrf('customer/profile', [
+            'name'  => 'Dina Valid',
+            'email' => 'dina.valid@tiketin.local',
+            'phone' => '081298765432',
+        ], $customerSession);
+        $goodProf->assertRedirectTo(site_url('customer/profile'));
+        $this->assertSame('081298765432', $userModel->find((int) $dina['id'])['phone']);
+
+        $adminSession = [
+            'isLoggedIn' => true,
+            'user_id'    => (int) $admin['id'],
+            'user_name'  => $admin['name'],
+            'user_email' => $admin['email'],
+            'role_id'    => (int) $admin['role_id'],
+            'role_name'  => 'Super Admin',
+            'role_slug'  => 'admin',
+        ];
+
+        // 4. POST /admin/users menolak format tanpa spasi & menerima format internasional valid
+        $badAdminCreate = $this->postWithCsrf('admin/users', [
+            'role_id'  => $orgRole['id'],
+            'name'     => 'Panitia Telepon',
+            'email'    => 'panitia.phone@tiketin.local',
+            'phone'    => '+628123456789',
+            'status'   => 'active',
+            'password' => 'Panitia123!',
+        ], $adminSession);
+        $badAdminCreate->assertRedirect();
+        $this->assertArrayHasKey('phone', (array) session()->getFlashdata('errors'));
+        $this->assertNull($userModel->findWithRoleByEmail('panitia.phone@tiketin.local'));
+
+        $goodAdminCreate = $this->postWithCsrf('admin/users', [
+            'role_id'  => $orgRole['id'],
+            'name'     => 'Panitia Telepon',
+            'email'    => 'panitia.phone@tiketin.local',
+            'phone'    => '+81 9012345678',
+            'status'   => 'active',
+            'password' => 'Panitia123!',
+        ], $adminSession);
+        $goodAdminCreate->assertRedirectTo(site_url('admin/users'));
+
+        $panitia = $userModel->findWithRoleByEmail('panitia.phone@tiketin.local');
+        $this->assertNotNull($panitia);
+        $this->assertSame('+81 9012345678', $panitia['phone']);
+
+        // 5. POST /admin/users/{id} menolak 0 pasca kode negara & menerima format +1 valid
+        $badAdminUpdate = $this->postWithCsrf('admin/users/' . $panitia['id'], [
+            'role_id' => $orgRole['id'],
+            'name'    => 'Panitia Telepon',
+            'email'   => 'panitia.phone@tiketin.local',
+            'phone'   => '+62 08123456789',
+            'status'  => 'active',
+        ], $adminSession);
+        $badAdminUpdate->assertRedirect();
+        $this->assertArrayHasKey('phone', (array) session()->getFlashdata('errors'));
+        $this->assertSame('+81 9012345678', $userModel->find((int) $panitia['id'])['phone']);
+
+        $goodAdminUpdate = $this->postWithCsrf('admin/users/' . $panitia['id'], [
+            'role_id' => $orgRole['id'],
+            'name'    => 'Panitia Telepon',
+            'email'   => 'panitia.phone@tiketin.local',
+            'phone'   => '+1 4155550132',
+            'status'  => 'active',
+        ], $adminSession);
+        $goodAdminUpdate->assertRedirectTo(site_url('admin/users'));
+        $this->assertSame('+1 4155550132', $userModel->find((int) $panitia['id'])['phone']);
+
+        // 6. POST /admin/settings menolak format salah & menerima format valid
+        $badSettings = $this->postWithCsrf('admin/settings', [
+            'name'  => $admin['name'],
+            'email' => $admin['email'],
+            'phone' => '0812-3456-7890',
+        ], $adminSession);
+        $badSettings->assertRedirect();
+        $this->assertArrayHasKey('phone', (array) session()->getFlashdata('errors'));
+
+        $goodSettings = $this->postWithCsrf('admin/settings', [
+            'name'  => $admin['name'],
+            'email' => $admin['email'],
+            'phone' => '+62 81122334455',
+        ], $adminSession);
+        $goodSettings->assertRedirectTo(site_url('admin/settings'));
+        $this->assertSame('+62 81122334455', $userModel->find((int) $admin['id'])['phone']);
+    }
 }

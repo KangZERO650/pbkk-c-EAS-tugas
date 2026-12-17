@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Filters\RoleFilter;
 use App\Models\RoleModel;
 use App\Models\UserModel;
+use App\Validation\PhoneRules;
 use CodeIgniter\HTTP\RedirectResponse;
 
 class AuthController extends BaseController
@@ -133,7 +134,7 @@ class AuthController extends BaseController
         $rules = [
             'name'             => 'required|min_length[2]|max_length[120]',
             'email'            => 'required|valid_email|max_length[150]|is_unique[users.email]',
-            'phone'            => 'permit_empty|max_length[30]',
+            'phone'            => 'permit_empty|max_length[30]|valid_phone',
             'password'         => 'required|min_length[8]|max_length[100]',
             'password_confirm' => 'required|matches[password]',
         ];
@@ -154,7 +155,7 @@ class AuthController extends BaseController
             'role_id'  => (int) $customerRole['id'],
             'name'     => trim((string) $this->request->getPost('name')),
             'email'    => $email,
-            'phone'    => trim((string) $this->request->getPost('phone')) ?: null,
+            'phone'    => PhoneRules::normalize((string) $this->request->getPost('phone')),
             'password' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
             'status'   => 'active',
         ], true);

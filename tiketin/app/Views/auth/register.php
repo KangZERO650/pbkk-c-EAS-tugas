@@ -39,7 +39,17 @@
                         </div>
                         <div class="mb-3">
                             <label for="phone" class="form-label small fw-semibold text-ink">Nomor HP <span class="text-ink-muted fw-normal">(opsional)</span></label>
-                            <input type="text" id="phone" name="phone" value="<?= esc((string) old('phone')) ?>" class="form-control" placeholder="08xxxxxxxxxx">
+                            <input type="tel"
+                                   id="phone"
+                                   name="phone"
+                                   inputmode="tel"
+                                   maxlength="20"
+                                   pattern="<?= esc(\App\Validation\PhoneRules::HTML_PATTERN) ?>"
+                                   title="Gunakan format internasional (+62 81234567890) atau format Indonesia (081234567890)"
+                                   value="<?= esc((string) old('phone')) ?>"
+                                   class="form-control tabular-nums"
+                                   placeholder="081234567890 atau +62 81234567890">
+                            <div class="form-text text-ink-muted">Format: 08xxxxxxxxxx atau +62 8xxxxxxxxxx</div>
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label small fw-semibold text-ink">Password</label>

@@ -157,4 +157,32 @@ final class ModelsValidationTest extends CIUnitTestCase
         ]));
         $this->assertArrayHasKey('status', $checkInModel->errors());
     }
+
+    public function testUserModelValidatesPhoneFormat(): void
+    {
+        $base = [
+            'role_id'  => 1,
+            'name'     => 'Tester Telepon',
+            'email'    => 'phone.tester@tiketin.local',
+            'password' => 'Password123!',
+            'status'   => 'active',
+        ];
+
+        foreach (['0215551234', '628123456789', 'abc12345'] as $invalidPhone) {
+            $model = new UserModel();
+            $this->assertFalse(
+                $model->validate(array_merge($base, ['phone' => $invalidPhone])),
+                "UserModel harus menolak phone invalid: {$invalidPhone}"
+            );
+            $this->assertArrayHasKey('phone', $model->errors());
+        }
+
+        foreach (['081234567890', '+62 81234567890', null, ''] as $validPhone) {
+            $model = new UserModel();
+            $this->assertTrue(
+                $model->validate(array_merge($base, ['phone' => $validPhone])),
+                'UserModel harus menerima phone valid/kosong: ' . var_export($validPhone, true)
+            );
+        }
+    }
 }

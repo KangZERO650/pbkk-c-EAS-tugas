@@ -37,7 +37,7 @@ class UserModel extends Model
         'name'     => 'required|min_length[2]|max_length[120]',
         'email'    => 'required|valid_email|max_length[150]|is_unique[users.email,id,{id}]',
         'password' => 'required|min_length[8]|max_length[255]',
-        'phone'    => 'permit_empty|max_length[30]',
+        'phone'    => 'permit_empty|max_length[30]|valid_phone',
         'status'   => 'required|in_list[active,inactive]',
     ];
 

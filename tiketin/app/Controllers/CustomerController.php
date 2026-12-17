@@ -6,6 +6,7 @@ use App\Models\ActivityLogModel;
 use App\Models\BookingModel;
 use App\Models\ETicketModel;
 use App\Models\UserModel;
+use App\Validation\PhoneRules;
 use CodeIgniter\HTTP\RedirectResponse;
 
 class CustomerController extends BaseController
@@ -76,7 +77,7 @@ class CustomerController extends BaseController
         $rules = [
             'name'  => 'required|min_length[2]|max_length[120]',
             'email' => "required|valid_email|max_length[150]|is_unique[users.email,id,{$userId}]",
-            'phone' => 'permit_empty|max_length[30]',
+            'phone' => 'permit_empty|max_length[30]|valid_phone',
         ];
 
         if (! $this->validate($rules)) {
@@ -85,7 +86,7 @@ class CustomerController extends BaseController
 
         $name  = trim((string) $this->request->getPost('name'));
         $email = strtolower(trim((string) $this->request->getPost('email')));
-        $phone = trim((string) $this->request->getPost('phone')) ?: null;
+        $phone = PhoneRules::normalize((string) $this->request->getPost('phone'));
 
         $userModel = new UserModel();
         $userModel->skipValidation(true)->update($userId, [
